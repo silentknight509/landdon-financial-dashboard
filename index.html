@@ -523,6 +523,250 @@
       display: none;
     }
 
+    /* ========== Budget Panel ========== */
+    .budget-income-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .budget-income-grid .summary-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .budget-income-grid .summary-label {
+      font-size: 0.8rem;
+      color: var(--color-text-light);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin-bottom: 2px;
+    }
+
+    .budget-income-grid .summary-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--color-navy);
+    }
+
+    .budget-income-grid .summary-highlight-teal .summary-value {
+      color: var(--color-teal);
+    }
+
+    .state-tax-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .state-tax-row .summary-value {
+      flex: 1;
+    }
+
+    .state-tax-input-inline {
+      width: 70px;
+      padding: 4px 8px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      font-size: 0.85rem;
+      text-align: right;
+      flex: 0 0 70px;
+    }
+
+    .state-tax-input-inline:focus {
+      border-color: var(--color-teal);
+      outline: none;
+    }
+
+    .expense-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid #f0f2f5;
+    }
+
+    .expense-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .expense-row .expense-category {
+      flex: 2;
+      border: none;
+      border-bottom: 1px solid var(--color-border);
+      border-radius: 0;
+      padding: 6px 4px;
+      font-size: 0.9rem;
+      background: transparent;
+    }
+
+    .expense-row .expense-category:focus {
+      border-bottom-color: var(--color-teal);
+      outline: none;
+    }
+
+    .expense-row .expense-amount {
+      flex: 1;
+      padding: 6px 8px;
+      font-size: 0.9rem;
+      text-align: right;
+    }
+
+    .expense-row .expense-annual {
+      flex: 1;
+      font-size: 0.9rem;
+      text-align: right;
+      color: var(--color-text-light);
+      padding: 6px 4px;
+    }
+
+    .remove-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: var(--color-danger);
+      color: var(--color-white);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+
+    .remove-btn:hover {
+      background: #c0392b;
+    }
+
+    .remove-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .expense-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 0 8px 0;
+      border-bottom: 2px solid var(--color-navy);
+      margin-bottom: 4px;
+    }
+
+    .expense-header span {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--color-text-light);
+      text-transform: uppercase;
+    }
+
+    .expense-header .eh-category { flex: 2; }
+    .expense-header .eh-monthly { flex: 1; text-align: right; }
+    .expense-header .eh-annual { flex: 1; text-align: right; }
+    .expense-header .eh-action { width: 26px; flex-shrink: 0; }
+
+    .expense-total-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 0 4px 0;
+      border-top: 2px solid var(--color-navy);
+      margin-top: 4px;
+    }
+
+    .expense-total-row .et-label {
+      flex: 2;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--color-navy);
+    }
+
+    .expense-total-row .et-value {
+      flex: 1;
+      text-align: right;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--color-navy);
+    }
+
+    .expense-total-row .et-spacer {
+      width: 26px;
+      flex-shrink: 0;
+    }
+
+    .add-category-btn {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      margin-top: 12px;
+      background: var(--color-teal);
+      color: var(--color-white);
+      border: none;
+      border-radius: var(--radius);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .add-category-btn:hover {
+      background: #27ae60;
+    }
+
+    .surplus-positive {
+      color: #27ae60 !important;
+    }
+
+    .surplus-negative {
+      color: var(--color-danger) !important;
+    }
+
+    .whatif-section {
+      background: #f7f9fb;
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-top: 16px;
+    }
+
+    .whatif-section h3 {
+      font-size: 1rem;
+      color: var(--color-navy);
+      margin-bottom: 12px;
+    }
+
+    .whatif-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: flex-end;
+      margin-bottom: 16px;
+    }
+
+    .whatif-inputs .input-group {
+      margin-bottom: 0;
+      flex: 0 0 auto;
+      min-width: 140px;
+    }
+
+    .whatif-inputs .input-group input {
+      width: 120px;
+    }
+
+    .whatif-result {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--color-gold);
+    }
+
+    .whatif-no-surplus {
+      font-size: 0.95rem;
+      color: var(--color-text-light);
+      font-style: italic;
+    }
+
     /* ========== Responsive ========== */
     @media (max-width: 640px) {
       .banner {
@@ -597,6 +841,27 @@
 
       .chart-empty-message {
         height: 280px;
+      }
+
+      .budget-income-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .expense-row .expense-annual {
+        display: none;
+      }
+
+      .expense-header .eh-annual {
+        display: none;
+      }
+
+      .whatif-inputs {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .whatif-inputs .input-group input {
+        width: 100%;
       }
     }
   </style>
@@ -969,10 +1234,109 @@
 
     <!-- Budget Tracker Panel -->
     <section class="panel" id="panel-budget">
+
+      <!-- Income Breakdown Card -->
       <div class="card">
-        <h2>Budget Tracker</h2>
-        <p>Track income and expenses by category. Add, edit, and categorize transactions. Summary charts and budget-vs-actual comparisons will be built here.</p>
+        <h2>Income Breakdown</h2>
+        <div class="budget-income-grid" style="margin-top: 12px;">
+          <div class="summary-item">
+            <span class="summary-label">Gross Annual Income</span>
+            <span class="summary-value" id="budgetGross">$0.00</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Federal Tax (after retirement deductions)</span>
+            <span class="summary-value" id="budgetFedTax">$0.00</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">State Tax</span>
+            <div class="state-tax-row">
+              <span class="summary-value" id="budgetStateTax">$0.00</span>
+              <input type="number" class="state-tax-input-inline" id="stateTaxPctInput" min="0" max="15" step="0.1" value="0" title="State tax %">
+              <span style="font-size: 0.8rem; color: var(--color-text-light);">%</span>
+            </div>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">FICA (Social Security + Medicare)</span>
+            <span class="summary-value" id="budgetFica">$0.00</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Total Retirement Contributions (employee)</span>
+            <span class="summary-value" id="budgetRetirement">$0.00</span>
+          </div>
+          <div class="summary-item summary-highlight-teal">
+            <span class="summary-label">Net Annual Take-Home</span>
+            <span class="summary-value" id="budgetNetAnnual" style="font-weight: 700;">$0.00</span>
+          </div>
+          <div class="summary-item summary-highlight-teal">
+            <span class="summary-label">Net Monthly Take-Home</span>
+            <span class="summary-value" id="budgetNetMonthly" style="font-weight: 700;">$0.00</span>
+          </div>
+        </div>
       </div>
+
+      <!-- Monthly Expenses Card -->
+      <div class="card">
+        <h2>Monthly Expenses</h2>
+        <div style="margin-top: 12px;">
+          <div class="expense-header">
+            <span class="eh-category">Category</span>
+            <span class="eh-monthly">Monthly</span>
+            <span class="eh-annual">Annual</span>
+            <span class="eh-action"></span>
+          </div>
+          <div id="expenseRowsContainer"></div>
+          <div class="expense-total-row">
+            <span class="et-label">Total Monthly Expenses</span>
+            <span class="et-value" id="expenseTotalMonthly">$0.00</span>
+            <span class="et-value" id="expenseTotalAnnual">$0.00</span>
+            <span class="et-spacer"></span>
+          </div>
+        </div>
+        <button class="add-category-btn" id="addCategoryBtn">+ Add Category</button>
+      </div>
+
+      <!-- Budget Summary Card -->
+      <div class="card">
+        <h2>Budget Summary</h2>
+        <div class="budget-income-grid" style="margin-top: 12px;">
+          <div class="summary-item">
+            <span class="summary-label">Monthly Take-Home</span>
+            <span class="summary-value" id="budgetSumTakeHome">$0.00</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Monthly Expenses</span>
+            <span class="summary-value" id="budgetSumExpenses">$0.00</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Monthly Surplus / Deficit</span>
+            <span class="summary-value" id="budgetSumSurplus" style="font-size: 1.5rem; font-weight: 700;">$0.00</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Annual Surplus / Deficit</span>
+            <span class="summary-value" id="budgetSumAnnualSurplus">$0.00</span>
+          </div>
+        </div>
+
+        <!-- What-If Projection -->
+        <div class="whatif-section">
+          <h3>If you invested your surplus:</h3>
+          <div class="whatif-inputs">
+            <div class="input-group">
+              <label for="whatIfReturnPct">Expected Return %</label>
+              <input type="number" id="whatIfReturnPct" min="0" max="20" step="0.1" value="7">
+            </div>
+            <div class="input-group">
+              <label for="whatIfYears">Time Horizon (years)</label>
+              <input type="number" id="whatIfYears" min="1" max="50" step="1" value="20">
+            </div>
+          </div>
+          <div>
+            <span class="summary-label">Projected Value</span>
+            <div id="whatIfResult" class="whatif-result">$0.00</div>
+          </div>
+        </div>
+      </div>
+
     </section>
 
   </main>
@@ -1163,6 +1527,7 @@
     function recalcAll() {
       renderRetirementPanel();
       renderTaxPanel();
+      renderBudgetPanel();
     }
 
     /* ========== Formatting Helpers ========== */
@@ -1393,6 +1758,10 @@
 
       // --- Store totalPreTaxContribution on profile for tax panel ---
       profile.totalPreTaxContribution = totalPreTax;
+
+      // --- Store total employee contributions for budget panel ---
+      // This includes ALL employee contributions (traditional + Roth) since they all reduce take-home
+      profile.computedEmployeeContributions = totalEmployeeContrib;
 
       // --- Update Retirement Summary ---
       document.getElementById('retSumEmployee').textContent = fmt(totalEmployeeContrib);
@@ -1993,6 +2362,222 @@
       document.getElementById('projReturnRate').value = proj.annualReturnPct || 7;
     }
 
+    /* ========== Budget Panel Rendering ========== */
+    function renderBudgetPanel() {
+      if (!appState) return;
+      var profile = getActiveProfile();
+      var grossIncome = profile.grossIncome || 0;
+      var year = profile.taxYear;
+
+      // 1. Federal tax (after retirement deductions) - stored by renderTaxPanel
+      var federalTax = profile.computedFederalTaxPost || 0;
+
+      // 2. State tax
+      var stateTaxPct = profile.stateTaxPct || 0;
+      var stateTax = grossIncome * stateTaxPct / 100;
+
+      // 3. FICA: Social Security + Medicare
+      var ssWageBase = SS_WAGE_BASE[year] || SS_WAGE_BASE[2024];
+      var socialSecurity = Math.min(grossIncome, ssWageBase) * 0.062;
+      var medicare = grossIncome * 0.0145;
+      var fica = socialSecurity + medicare;
+
+      // 4. Total employee retirement contributions (includes Roth) - stored by renderRetirementPanel
+      var retirementContribs = profile.computedEmployeeContributions || 0;
+
+      // 5. Net calculations
+      var netAnnual = grossIncome - federalTax - stateTax - fica - retirementContribs;
+      var netMonthly = netAnnual / 12;
+
+      // 6. Populate income breakdown
+      document.getElementById('budgetGross').textContent = fmt(grossIncome);
+      document.getElementById('budgetFedTax').textContent = fmt(federalTax);
+      document.getElementById('budgetStateTax').textContent = fmt(stateTax);
+      document.getElementById('budgetFica').textContent = fmt(fica);
+      document.getElementById('budgetRetirement').textContent = fmt(retirementContribs);
+      document.getElementById('budgetNetAnnual').textContent = fmt(netAnnual);
+      document.getElementById('budgetNetMonthly').textContent = fmt(netMonthly);
+
+      // 7. Render expense rows
+      var expenses = profile.expenses || [];
+      var container = document.getElementById('expenseRowsContainer');
+      container.innerHTML = '';
+
+      var totalMonthlyExpenses = 0;
+
+      expenses.forEach(function (exp, idx) {
+        var row = document.createElement('div');
+        row.className = 'expense-row';
+
+        var catInput = document.createElement('input');
+        catInput.type = 'text';
+        catInput.className = 'expense-category';
+        catInput.value = exp.category || '';
+        catInput.setAttribute('data-idx', idx);
+        catInput.placeholder = 'Category name';
+
+        var amtInput = document.createElement('input');
+        amtInput.type = 'text';
+        amtInput.className = 'expense-amount';
+        amtInput.value = fmt(exp.monthly || 0);
+        amtInput.setAttribute('data-idx', idx);
+
+        var annualSpan = document.createElement('span');
+        annualSpan.className = 'expense-annual';
+        var annualVal = (exp.monthly || 0) * 12;
+        annualSpan.textContent = fmt(annualVal);
+
+        var removeBtn = document.createElement('button');
+        removeBtn.className = 'remove-btn';
+        removeBtn.innerHTML = '&#10005;';
+        removeBtn.setAttribute('data-idx', idx);
+        removeBtn.title = 'Remove category';
+        if (expenses.length <= 1) {
+          removeBtn.disabled = true;
+        }
+
+        row.appendChild(catInput);
+        row.appendChild(amtInput);
+        row.appendChild(annualSpan);
+        row.appendChild(removeBtn);
+        container.appendChild(row);
+
+        totalMonthlyExpenses += (exp.monthly || 0);
+
+        // Category name change
+        catInput.addEventListener('change', function () {
+          var i = parseInt(this.getAttribute('data-idx'), 10);
+          profile.expenses[i].category = this.value;
+          saveState();
+        });
+
+        // Amount focus: show raw number
+        amtInput.addEventListener('focus', function () {
+          var i = parseInt(this.getAttribute('data-idx'), 10);
+          var raw = profile.expenses[i].monthly;
+          if (raw !== null && raw !== undefined && raw !== 0) {
+            this.value = raw;
+          } else {
+            this.value = '';
+          }
+        });
+
+        // Amount blur: parse, format, save, recalc
+        amtInput.addEventListener('blur', function () {
+          var i = parseInt(this.getAttribute('data-idx'), 10);
+          var val = parseMoneyInput(this.value);
+          if (isNaN(val) || val < 0) val = 0;
+          this.value = fmt(val);
+          profile.expenses[i].monthly = val;
+          saveState();
+          recalcAll();
+        });
+
+        // Remove button click
+        removeBtn.addEventListener('click', function () {
+          if (profile.expenses.length <= 1) return;
+          var i = parseInt(this.getAttribute('data-idx'), 10);
+          profile.expenses.splice(i, 1);
+          saveState();
+          recalcAll();
+        });
+      });
+
+      var totalAnnualExpenses = totalMonthlyExpenses * 12;
+      document.getElementById('expenseTotalMonthly').textContent = fmt(totalMonthlyExpenses);
+      document.getElementById('expenseTotalAnnual').textContent = fmt(totalAnnualExpenses);
+
+      // 8. Budget summary
+      var monthlySurplus = netMonthly - totalMonthlyExpenses;
+      var annualSurplus = monthlySurplus * 12;
+
+      document.getElementById('budgetSumTakeHome').textContent = fmt(netMonthly);
+      document.getElementById('budgetSumExpenses').textContent = fmt(totalMonthlyExpenses);
+
+      var surplusEl = document.getElementById('budgetSumSurplus');
+      surplusEl.textContent = fmt(monthlySurplus);
+      surplusEl.classList.remove('surplus-positive', 'surplus-negative');
+      if (monthlySurplus >= 0) {
+        surplusEl.classList.add('surplus-positive');
+      } else {
+        surplusEl.classList.add('surplus-negative');
+      }
+
+      var annSurplusEl = document.getElementById('budgetSumAnnualSurplus');
+      annSurplusEl.textContent = fmt(annualSurplus);
+      annSurplusEl.classList.remove('surplus-positive', 'surplus-negative');
+      if (annualSurplus >= 0) {
+        annSurplusEl.classList.add('surplus-positive');
+      } else {
+        annSurplusEl.classList.add('surplus-negative');
+      }
+
+      // 9. What-if projection
+      var whatIfReturnPct = parseFloat(document.getElementById('whatIfReturnPct').value) || 7;
+      var whatIfYears = parseInt(document.getElementById('whatIfYears').value, 10) || 20;
+      var whatIfResultEl = document.getElementById('whatIfResult');
+
+      if (monthlySurplus > 0) {
+        // FV = PMT * ((1 + r)^n - 1) / r
+        var monthlyRate = (whatIfReturnPct / 100) / 12;
+        var numMonths = whatIfYears * 12;
+        var fv;
+        if (monthlyRate === 0) {
+          fv = monthlySurplus * numMonths;
+        } else {
+          fv = monthlySurplus * (Math.pow(1 + monthlyRate, numMonths) - 1) / monthlyRate;
+        }
+        whatIfResultEl.textContent = fmt(fv);
+        whatIfResultEl.className = 'whatif-result';
+      } else {
+        whatIfResultEl.textContent = 'No surplus to invest';
+        whatIfResultEl.className = 'whatif-no-surplus';
+      }
+    }
+
+    /* ========== Budget Panel Event Listeners ========== */
+    function setupBudgetListeners() {
+      // State tax % input
+      var stateTaxInput = document.getElementById('stateTaxPctInput');
+      stateTaxInput.addEventListener('change', function () {
+        var val = parseFloat(stateTaxInput.value);
+        if (isNaN(val) || val < 0) val = 0;
+        if (val > 15) val = 15;
+        stateTaxInput.value = val;
+        updateState('stateTaxPct', val);
+      });
+
+      // Add category button
+      var addBtn = document.getElementById('addCategoryBtn');
+      addBtn.addEventListener('click', function () {
+        var profile = getActiveProfile();
+        profile.expenses.push({ category: 'New Category', monthly: 0 });
+        saveState();
+        recalcAll();
+      });
+
+      // What-if inputs
+      var whatIfReturn = document.getElementById('whatIfReturnPct');
+      whatIfReturn.addEventListener('change', function () {
+        recalcAll();
+      });
+
+      var whatIfYears = document.getElementById('whatIfYears');
+      whatIfYears.addEventListener('change', function () {
+        recalcAll();
+      });
+    }
+
+    /* ========== Populate Budget Inputs From State ========== */
+    function populateBudgetInputsFromState() {
+      var profile = getActiveProfile();
+
+      // State tax %
+      document.getElementById('stateTaxPctInput').value = profile.stateTaxPct || 0;
+
+      // What-if defaults (these stay at HTML defaults unless we add them to state later)
+    }
+
     /* ========== Tax Panel Rendering ========== */
     function renderTaxPanel() {
       if (!appState) return;
@@ -2028,6 +2613,9 @@
       // Populate both bracket tables
       populateBracketTable('bracketTablePre', resultPre.breakdown, 'totalTaxableIncPre', 'totalTaxPre');
       populateBracketTable('bracketTablePost', resultPost.breakdown, 'totalTaxableIncPost', 'totalTaxPost');
+
+      // Store post-retirement federal tax on profile for budget panel
+      profile.computedFederalTaxPost = resultPost.totalTax;
 
       // Populate summary card
       var taxesAvoided = resultPre.totalTax - resultPost.totalTax;
@@ -2192,8 +2780,10 @@
       appState = loadState();
       populateInputsFromState();
       populateRetirementInputsFromState();
+      populateBudgetInputsFromState();
       setupTaxListeners();
       setupRetirementListeners();
+      setupBudgetListeners();
       recalcAll();
     }
 
