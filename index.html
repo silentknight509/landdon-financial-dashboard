@@ -340,6 +340,17 @@
       color: var(--color-gold);
     }
 
+    /* ========== Bracket Chart ========== */
+    #bracketChartContainer {
+      width: 100%;
+      margin-bottom: 24px;
+    }
+
+    .bracket-chart-label {
+      font-size: 0.75rem;
+      color: var(--color-text-light);
+    }
+
     /* ========== Responsive ========== */
     @media (max-width: 640px) {
       .banner {
@@ -450,6 +461,7 @@
       <!-- Bracket Table Card -->
       <div class="card">
         <h2>Federal Tax Bracket Breakdown</h2>
+        <div id="bracketChartContainer"></div>
         <div class="bracket-section-title">Before Retirement Contributions</div>
         <table class="tax-table" id="bracketTablePre">
           <thead>
@@ -763,6 +775,94 @@
       return { totalTax, breakdown };
     }
 
+    /* ========== Bracket Chart Colors ========== */
+    const BRACKET_COLORS = {
+      0.10: '#27ae60',
+      0.12: '#2ecc71',
+      0.22: '#f1c40f',
+      0.24: '#e67e22',
+      0.32: '#e74c3c',
+      0.35: '#c0392b',
+      0.37: '#8e44ad'
+    };
+
+    /* ========== SVG Bracket Chart Renderer ========== */
+    function renderBracketChart(containerId, preBreakdown, postBreakdown, grossIncome) {
+      var container = document.getElementById(containerId);
+      container.innerHTML = '';
+
+      if (!grossIncome || grossIncome <= 0) return;
+
+      var SVG_NS = 'http://www.w3.org/2000/svg';
+      var svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 800 140');
+      svg.style.width = '100%';
+      svg.style.height = 'auto';
+
+      var barWidth = 780;
+      var padLeft = 10;
+
+      function drawBar(breakdown, yPos, barHeight, labelY, labelText) {
+        // Label above the bar
+        var label = document.createElementNS(SVG_NS, 'text');
+        label.setAttribute('x', padLeft);
+        label.setAttribute('y', labelY);
+        label.setAttribute('font-size', '11');
+        label.setAttribute('font-weight', '600');
+        label.setAttribute('fill', '#333333');
+        label.textContent = labelText;
+        svg.appendChild(label);
+
+        var xOffset = padLeft;
+
+        breakdown.forEach(function (seg, idx) {
+          if (seg.income <= 0) return;
+
+          var segWidth = (seg.income / grossIncome) * barWidth;
+
+          // 1px gap between segments
+          var gap = (idx > 0 && xOffset > padLeft) ? 1 : 0;
+          var drawX = xOffset + gap;
+          var drawWidth = segWidth - gap;
+          if (drawWidth < 0) drawWidth = 0;
+
+          var rect = document.createElementNS(SVG_NS, 'rect');
+          rect.setAttribute('x', drawX);
+          rect.setAttribute('y', yPos);
+          rect.setAttribute('width', drawWidth);
+          rect.setAttribute('height', barHeight);
+          rect.setAttribute('rx', '3');
+          rect.setAttribute('fill', BRACKET_COLORS[seg.rate] || '#999999');
+          svg.appendChild(rect);
+
+          // Add label inside segment if wide enough
+          if (drawWidth > 60) {
+            var rateLabel = (seg.rate * 100).toFixed(0) + '%';
+            var amtLabel = '$' + Math.round(seg.income).toLocaleString('en-US');
+            var textEl = document.createElementNS(SVG_NS, 'text');
+            textEl.setAttribute('x', drawX + drawWidth / 2);
+            textEl.setAttribute('y', yPos + barHeight / 2 + 4);
+            textEl.setAttribute('text-anchor', 'middle');
+            textEl.setAttribute('font-size', '11');
+            textEl.setAttribute('font-weight', 'bold');
+            textEl.setAttribute('fill', '#ffffff');
+            textEl.textContent = rateLabel + ' - ' + amtLabel;
+            svg.appendChild(textEl);
+          }
+
+          xOffset += segWidth;
+        });
+      }
+
+      // Top bar: Before Retirement Contributions
+      drawBar(preBreakdown, 10, 40, 8, 'Before Retirement Contributions');
+
+      // Bottom bar: After Retirement Contributions
+      drawBar(postBreakdown, 80, 40, 78, 'After Retirement Contributions');
+
+      container.appendChild(svg);
+    }
+
     /* ========== Bracket Table Renderer ========== */
     function populateBracketTable(tableId, breakdown, totalTaxableId, totalTaxId) {
       var table = document.getElementById(tableId);
@@ -821,6 +921,9 @@
       // Calculate taxable income after retirement (same for now)
       var taxableIncomePost = Math.max(0, grossIncome - stdDed - retirementContributions);
       var resultPost = calculateTax(taxableIncomePost, brackets);
+
+      // Render bracket chart visualization
+      renderBracketChart('bracketChartContainer', resultPre.breakdown, resultPost.breakdown, grossIncome);
 
       // Populate both bracket tables
       populateBracketTable('bracketTablePre', resultPre.breakdown, 'totalTaxableIncPre', 'totalTaxPre');
