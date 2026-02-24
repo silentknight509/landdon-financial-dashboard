@@ -443,6 +443,86 @@
       color: var(--color-gold);
     }
 
+    /* ========== Projection Chart ========== */
+    .projection-settings {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .projection-settings .input-group {
+      margin-bottom: 0;
+      flex: 0 0 auto;
+      min-width: 140px;
+    }
+
+    .projection-settings .input-group input {
+      width: 120px;
+    }
+
+    #projectionChart {
+      width: 100%;
+      height: 350px;
+      background: var(--color-white);
+      border-radius: var(--radius);
+      border: 1px solid var(--color-border);
+      display: block;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 12px;
+      padding: 0 4px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--color-text);
+      font-weight: 500;
+    }
+
+    .legend-color {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .chart-empty-message {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 350px;
+      background: var(--color-white);
+      border-radius: var(--radius);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-light);
+      font-size: 0.95rem;
+    }
+
+    .projection-tooltip {
+      position: absolute;
+      background: var(--color-navy);
+      color: var(--color-white);
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      font-size: 0.82rem;
+      line-height: 1.6;
+      pointer-events: none;
+      z-index: 100;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      display: none;
+    }
+
     /* ========== Responsive ========== */
     @media (max-width: 640px) {
       .banner {
@@ -500,6 +580,23 @@
       .tax-table th,
       .tax-table td {
         padding: 6px 8px;
+      }
+
+      .projection-settings {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .projection-settings .input-group input {
+        width: 100%;
+      }
+
+      #projectionChart {
+        height: 280px;
+      }
+
+      .chart-empty-message {
+        height: 280px;
       }
     }
   </style>
@@ -683,6 +780,10 @@
           <label>Total Going to Retirement</label>
           <span class="readonly-value" id="ret401kTotal">$0.00</span>
         </div>
+        <div class="input-group">
+          <label for="ret401kBalance">Current Balance</label>
+          <input type="number" id="ret401kBalance" min="0" step="1" value="0" style="max-width: 200px;">
+        </div>
       </div>
 
       <!-- 403(b) Card -->
@@ -713,6 +814,10 @@
         <div class="input-group">
           <label>Total Going to Retirement</label>
           <span class="readonly-value" id="ret403bTotal">$0.00</span>
+        </div>
+        <div class="input-group">
+          <label for="ret403bBalance">Current Balance</label>
+          <input type="number" id="ret403bBalance" min="0" step="1" value="0" style="max-width: 200px;">
         </div>
       </div>
 
@@ -745,6 +850,10 @@
           <label>Total Going to Retirement</label>
           <span class="readonly-value" id="ret457bTotal">$0.00</span>
         </div>
+        <div class="input-group">
+          <label for="ret457bBalance">Current Balance</label>
+          <input type="number" id="ret457bBalance" min="0" step="1" value="0" style="max-width: 200px;">
+        </div>
       </div>
 
       <!-- IRA Card -->
@@ -763,6 +872,10 @@
           <span class="limit-warning" id="iraWarning">Exceeds IRS limit</span>
         </div>
         <p id="iraRothNote" style="font-size: 0.85rem; color: var(--color-text-light); margin-top: 4px; display: none;">Roth contributions do not reduce taxable income</p>
+        <div class="input-group" style="margin-top: 12px;">
+          <label for="iraBalance">Current Balance</label>
+          <input type="number" id="iraBalance" min="0" step="1" value="0" style="max-width: 200px;">
+        </div>
       </div>
 
       <!-- Teacher Pension Estimator Card -->
@@ -799,6 +912,30 @@
             <span class="readonly-value" id="pensionMonthly">$0.00</span>
           </div>
         </div>
+      </div>
+
+      <!-- Retirement Projection Chart -->
+      <div class="card">
+        <h2>Retirement Growth Projection</h2>
+        <div class="projection-settings" style="margin-top: 12px;">
+          <div class="input-group">
+            <label for="projCurrentAge">Current Age</label>
+            <input type="number" id="projCurrentAge" min="16" max="80" step="1" value="30">
+          </div>
+          <div class="input-group">
+            <label for="projRetirementAge">Retirement Age</label>
+            <input type="number" id="projRetirementAge" min="30" max="80" step="1" value="65">
+          </div>
+          <div class="input-group">
+            <label for="projReturnRate">Expected Annual Return %</label>
+            <input type="number" id="projReturnRate" min="0" max="20" step="0.1" value="7">
+          </div>
+        </div>
+        <div id="projectionChartWrapper" style="position: relative;">
+          <canvas id="projectionChart"></canvas>
+          <div class="projection-tooltip" id="projectionTooltip"></div>
+        </div>
+        <div class="chart-legend" id="projectionLegend"></div>
       </div>
 
       <!-- Retirement Summary Card -->
@@ -871,10 +1008,10 @@
       grossIncome: 100000,
       standardDeductionOverride: null,
       taxYear: 2024,
-      retirement401k: { contributionPct: 6, employerMatchPct: 3 },
-      retirement403b: { contributionPct: 0, employerMatchPct: 0 },
-      retirement457b: { contributionPct: 0, employerMatchPct: 0 },
-      ira: { type: 'traditional', annualContribution: 0 },
+      retirement401k: { contributionPct: 6, employerMatchPct: 3, currentBalance: 0 },
+      retirement403b: { contributionPct: 0, employerMatchPct: 0, currentBalance: 0 },
+      retirement457b: { contributionPct: 0, employerMatchPct: 0, currentBalance: 0 },
+      ira: { type: 'traditional', annualContribution: 0, currentBalance: 0 },
       pension: { yearsOfService: 0, avgHighestSalary: 0, multiplierPct: 2, avgYears: 3 },
       projections: { currentAge: 30, retirementAge: 65, annualReturnPct: 7 },
       stateTaxPct: 0,
@@ -1263,6 +1400,389 @@
       document.getElementById('retSumTaxReduction').textContent = fmt(totalPreTax);
       document.getElementById('retSumTotal').textContent = fmt(totalEmployeeContrib + totalEmployerContrib);
       document.getElementById('retSumPension').textContent = fmt(annualPension);
+
+      // --- Render Projection Chart ---
+      renderProjectionChart();
+    }
+
+    /* ========== Retirement Projection Chart ========== */
+    function renderProjectionChart() {
+      if (!appState) return;
+      var profile = getActiveProfile();
+      var grossIncome = profile.grossIncome || 0;
+
+      // Read projection settings from state
+      var projections = profile.projections || {};
+      var currentAge = projections.currentAge || 30;
+      var retirementAge = projections.retirementAge || 65;
+      var returnRate = projections.annualReturnPct || 7;
+
+      // Account data: contributions and balances
+      var accountDefs = [
+        {
+          key: '401k',
+          label: '401(k)',
+          color: '#2ecc71',
+          balance: (profile.retirement401k.currentBalance || 0),
+          annualContrib: grossIncome * (profile.retirement401k.contributionPct || 0) / 100,
+          employerMatch: grossIncome * (profile.retirement401k.employerMatchPct || 0) / 100
+        },
+        {
+          key: '403b',
+          label: '403(b)',
+          color: '#3498db',
+          balance: (profile.retirement403b.currentBalance || 0),
+          annualContrib: grossIncome * (profile.retirement403b.contributionPct || 0) / 100,
+          employerMatch: grossIncome * (profile.retirement403b.employerMatchPct || 0) / 100
+        },
+        {
+          key: '457b',
+          label: '457(b)',
+          color: '#9b59b6',
+          balance: (profile.retirement457b.currentBalance || 0),
+          annualContrib: grossIncome * (profile.retirement457b.contributionPct || 0) / 100,
+          employerMatch: grossIncome * (profile.retirement457b.employerMatchPct || 0) / 100
+        },
+        {
+          key: 'ira',
+          label: 'IRA',
+          color: '#e67e22',
+          balance: (profile.ira.currentBalance || 0),
+          annualContrib: profile.ira.annualContribution || 0,
+          employerMatch: 0
+        }
+      ];
+
+      // Check if any account has data
+      var hasData = accountDefs.some(function (a) {
+        return a.balance > 0 || a.annualContrib > 0 || a.employerMatch > 0;
+      });
+
+      var wrapper = document.getElementById('projectionChartWrapper');
+      var canvas = document.getElementById('projectionChart');
+      var legendEl = document.getElementById('projectionLegend');
+      var tooltip = document.getElementById('projectionTooltip');
+
+      // If no data, show empty message
+      if (!hasData || retirementAge <= currentAge) {
+        canvas.style.display = 'none';
+        tooltip.style.display = 'none';
+        // Remove existing empty message if any
+        var existingMsg = wrapper.querySelector('.chart-empty-message');
+        if (!existingMsg) {
+          existingMsg = document.createElement('div');
+          existingMsg.className = 'chart-empty-message';
+          wrapper.insertBefore(existingMsg, tooltip);
+        }
+        existingMsg.style.display = 'flex';
+        existingMsg.textContent = 'Add retirement contributions to see projections';
+        legendEl.innerHTML = '';
+        return;
+      }
+
+      // Remove empty message if present
+      var existingMsg = wrapper.querySelector('.chart-empty-message');
+      if (existingMsg) existingMsg.style.display = 'none';
+      canvas.style.display = 'block';
+
+      // Calculate year-by-year projections
+      var numYears = retirementAge - currentAge;
+      var yearlyData = []; // array of { age, accounts: { key: balance }, combined }
+
+      // Initialize balances
+      var balances = {};
+      accountDefs.forEach(function (a) { balances[a.key] = a.balance; });
+
+      // Year 0 is the starting point (current age)
+      var combined0 = 0;
+      accountDefs.forEach(function (a) { combined0 += balances[a.key]; });
+      var yr0 = { age: currentAge, accounts: {}, combined: combined0 };
+      accountDefs.forEach(function (a) { yr0.accounts[a.key] = balances[a.key]; });
+      yearlyData.push(yr0);
+
+      for (var y = 1; y <= numYears; y++) {
+        var combined = 0;
+        var entry = { age: currentAge + y, accounts: {} };
+        accountDefs.forEach(function (a) {
+          balances[a.key] = (balances[a.key] + a.annualContrib + a.employerMatch) * (1 + returnRate / 100);
+          entry.accounts[a.key] = balances[a.key];
+          combined += balances[a.key];
+        });
+        entry.combined = combined;
+        yearlyData.push(entry);
+      }
+
+      // Filter to only accounts with data
+      var activeAccounts = accountDefs.filter(function (a) {
+        return a.balance > 0 || a.annualContrib > 0 || a.employerMatch > 0;
+      });
+
+      // Find max value for Y-axis scaling
+      var maxVal = 0;
+      yearlyData.forEach(function (d) {
+        if (d.combined > maxVal) maxVal = d.combined;
+      });
+      if (maxVal === 0) maxVal = 1000; // fallback
+
+      // DPI scaling for sharp rendering
+      var dpr = window.devicePixelRatio || 1;
+      var cssWidth = canvas.offsetWidth;
+      var cssHeight = canvas.offsetHeight;
+      canvas.width = cssWidth * dpr;
+      canvas.height = cssHeight * dpr;
+      var ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      // Chart area margins
+      var marginLeft = 80;
+      var marginRight = 20;
+      var marginTop = 30;
+      var marginBottom = 50;
+      var chartW = cssWidth - marginLeft - marginRight;
+      var chartH = cssHeight - marginTop - marginBottom;
+
+      // Clear
+      ctx.clearRect(0, 0, cssWidth, cssHeight);
+
+      // Y-axis: auto-scale with nice round numbers
+      function niceYMax(val) {
+        if (val <= 0) return 1000;
+        var magnitude = Math.pow(10, Math.floor(Math.log10(val)));
+        var normalized = val / magnitude;
+        var nice;
+        if (normalized <= 1) nice = 1;
+        else if (normalized <= 1.5) nice = 1.5;
+        else if (normalized <= 2) nice = 2;
+        else if (normalized <= 2.5) nice = 2.5;
+        else if (normalized <= 3) nice = 3;
+        else if (normalized <= 4) nice = 4;
+        else if (normalized <= 5) nice = 5;
+        else if (normalized <= 7.5) nice = 7.5;
+        else nice = 10;
+        return nice * magnitude;
+      }
+
+      var yMax = niceYMax(maxVal * 1.1);
+      var numGridLines = 5;
+      var yStep = yMax / numGridLines;
+
+      // Format dollar labels for Y-axis (abbreviated)
+      function fmtDollarAbbrev(n) {
+        if (n >= 1000000) {
+          var m = n / 1000000;
+          return '$' + (m % 1 === 0 ? m.toFixed(0) : m.toFixed(1)) + 'M';
+        } else if (n >= 1000) {
+          var k = n / 1000;
+          return '$' + (k % 1 === 0 ? k.toFixed(0) : k.toFixed(0)) + 'K';
+        } else {
+          return '$' + n.toFixed(0);
+        }
+      }
+
+      // Draw grid lines and Y-axis labels
+      ctx.font = '11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+
+      for (var i = 0; i <= numGridLines; i++) {
+        var yVal = i * yStep;
+        var yPx = marginTop + chartH - (yVal / yMax) * chartH;
+
+        // Grid line
+        ctx.beginPath();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#eee';
+        ctx.lineWidth = 1;
+        ctx.moveTo(marginLeft, yPx);
+        ctx.lineTo(marginLeft + chartW, yPx);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Y label
+        ctx.fillStyle = '#777';
+        ctx.fillText(fmtDollarAbbrev(yVal), marginLeft - 8, yPx);
+      }
+
+      // X-axis: age labels at reasonable intervals
+      var totalPoints = yearlyData.length;
+      var xInterval = numYears <= 10 ? 1 : numYears <= 20 ? 2 : 5;
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+
+      for (var i = 0; i < totalPoints; i++) {
+        var age = yearlyData[i].age;
+        if (i === 0 || i === totalPoints - 1 || age % xInterval === 0) {
+          var xPx = marginLeft + (i / Math.max(1, totalPoints - 1)) * chartW;
+
+          // Tick mark
+          ctx.beginPath();
+          ctx.strokeStyle = '#ccc';
+          ctx.lineWidth = 1;
+          ctx.moveTo(xPx, marginTop + chartH);
+          ctx.lineTo(xPx, marginTop + chartH + 5);
+          ctx.stroke();
+
+          // Age label
+          ctx.fillStyle = '#777';
+          ctx.fillText(String(age), xPx, marginTop + chartH + 10);
+        }
+      }
+
+      // X-axis title
+      ctx.fillStyle = '#999';
+      ctx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText('Age', marginLeft + chartW / 2, marginTop + chartH + 32);
+
+      // Draw chart border (left and bottom axes)
+      ctx.beginPath();
+      ctx.strokeStyle = '#ccc';
+      ctx.lineWidth = 1;
+      ctx.moveTo(marginLeft, marginTop);
+      ctx.lineTo(marginLeft, marginTop + chartH);
+      ctx.lineTo(marginLeft + chartW, marginTop + chartH);
+      ctx.stroke();
+
+      // Helper to convert data point to pixel
+      function xPxForIdx(idx) {
+        return marginLeft + (idx / Math.max(1, totalPoints - 1)) * chartW;
+      }
+      function yPxForVal(val) {
+        return marginTop + chartH - (val / yMax) * chartH;
+      }
+
+      // Draw individual account lines
+      activeAccounts.forEach(function (acct) {
+        ctx.beginPath();
+        ctx.strokeStyle = acct.color;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([]);
+        for (var i = 0; i < totalPoints; i++) {
+          var x = xPxForIdx(i);
+          var y = yPxForVal(yearlyData[i].accounts[acct.key]);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      });
+
+      // Draw combined total line (dashed, thicker)
+      if (activeAccounts.length > 0) {
+        ctx.beginPath();
+        ctx.strokeStyle = '#1a2332';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 4]);
+        for (var i = 0; i < totalPoints; i++) {
+          var x = xPxForIdx(i);
+          var y = yPxForVal(yearlyData[i].combined);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Data points on combined line
+        for (var i = 0; i < totalPoints; i++) {
+          var x = xPxForIdx(i);
+          var y = yPxForVal(yearlyData[i].combined);
+          ctx.beginPath();
+          ctx.arc(x, y, 3, 0, Math.PI * 2);
+          ctx.fillStyle = '#1a2332';
+          ctx.fill();
+        }
+      }
+
+      // Build legend
+      legendEl.innerHTML = '';
+      activeAccounts.forEach(function (acct) {
+        var item = document.createElement('div');
+        item.className = 'legend-item';
+        item.innerHTML = '<span class="legend-color" style="background:' + acct.color + ';"></span>' + acct.label;
+        legendEl.appendChild(item);
+      });
+      // Combined legend item
+      if (activeAccounts.length > 1) {
+        var combinedItem = document.createElement('div');
+        combinedItem.className = 'legend-item';
+        combinedItem.innerHTML = '<span class="legend-color" style="background:#1a2332; background-image: repeating-linear-gradient(90deg, #1a2332 0 4px, transparent 4px 8px); background-size: 8px 3px; background-repeat: repeat-x; background-position: center;"></span>Combined Total';
+        legendEl.appendChild(combinedItem);
+      }
+
+      // Tooltip on hover
+      // Store data on canvas for access in event handler
+      canvas._projData = {
+        yearlyData: yearlyData,
+        activeAccounts: activeAccounts,
+        marginLeft: marginLeft,
+        marginRight: marginRight,
+        marginTop: marginTop,
+        chartW: chartW,
+        chartH: chartH,
+        yMax: yMax,
+        totalPoints: totalPoints,
+        cssWidth: cssWidth,
+        cssHeight: cssHeight
+      };
+
+      // Only attach listener once
+      if (!canvas._projListenerAttached) {
+        canvas._projListenerAttached = true;
+
+        canvas.addEventListener('mousemove', function (e) {
+          var rect = canvas.getBoundingClientRect();
+          var mouseX = e.clientX - rect.left;
+          var mouseY = e.clientY - rect.top;
+          var d = canvas._projData;
+          if (!d) return;
+
+          // Check if mouse is in chart area
+          if (mouseX < d.marginLeft || mouseX > d.marginLeft + d.chartW ||
+              mouseY < d.marginTop || mouseY > d.marginTop + d.chartH) {
+            tooltip.style.display = 'none';
+            return;
+          }
+
+          // Find nearest data point by X
+          var ratio = (mouseX - d.marginLeft) / d.chartW;
+          var idx = Math.round(ratio * (d.totalPoints - 1));
+          if (idx < 0) idx = 0;
+          if (idx >= d.totalPoints) idx = d.totalPoints - 1;
+
+          var data = d.yearlyData[idx];
+
+          // Build tooltip content
+          var lines = ['<strong>Age ' + data.age + '</strong>'];
+          d.activeAccounts.forEach(function (acct) {
+            lines.push('<span style="color:' + acct.color + ';">\u25CF</span> ' + acct.label + ': ' + fmt(data.accounts[acct.key]));
+          });
+          if (d.activeAccounts.length > 1) {
+            lines.push('<span style="color:#1a2332;">\u25CF</span> Combined: ' + fmt(data.combined));
+          }
+          tooltip.innerHTML = lines.join('<br>');
+          tooltip.style.display = 'block';
+
+          // Position tooltip
+          var tipX = mouseX + 16;
+          var tipY = mouseY - 10;
+          // Keep within bounds
+          var tipW = tooltip.offsetWidth;
+          var tipH = tooltip.offsetHeight;
+          if (tipX + tipW > d.cssWidth) {
+            tipX = mouseX - tipW - 10;
+          }
+          if (tipY + tipH > d.cssHeight) {
+            tipY = d.cssHeight - tipH - 4;
+          }
+          if (tipY < 0) tipY = 4;
+
+          tooltip.style.left = tipX + 'px';
+          tooltip.style.top = tipY + 'px';
+        });
+
+        canvas.addEventListener('mouseleave', function () {
+          tooltip.style.display = 'none';
+        });
+      }
     }
 
     /* ========== Retirement Panel Event Listeners ========== */
@@ -1377,6 +1897,46 @@
         if (isNaN(val)) val = 0;
         updateState('pension.multiplierPct', val);
       });
+
+      // Current balance inputs
+      var balanceInputs = [
+        { id: 'ret401kBalance', stateKey: 'retirement401k.currentBalance' },
+        { id: 'ret403bBalance', stateKey: 'retirement403b.currentBalance' },
+        { id: 'ret457bBalance', stateKey: 'retirement457b.currentBalance' },
+        { id: 'iraBalance', stateKey: 'ira.currentBalance' }
+      ];
+
+      balanceInputs.forEach(function (bi) {
+        var input = document.getElementById(bi.id);
+        input.addEventListener('blur', function () {
+          var val = parseFloat(input.value);
+          if (isNaN(val) || val < 0) val = 0;
+          input.value = val;
+          updateState(bi.stateKey, val);
+        });
+      });
+
+      // Projection settings inputs
+      var projCurrentAgeInput = document.getElementById('projCurrentAge');
+      projCurrentAgeInput.addEventListener('change', function () {
+        var val = parseInt(projCurrentAgeInput.value, 10);
+        if (isNaN(val)) val = 30;
+        updateState('projections.currentAge', val);
+      });
+
+      var projRetirementAgeInput = document.getElementById('projRetirementAge');
+      projRetirementAgeInput.addEventListener('change', function () {
+        var val = parseInt(projRetirementAgeInput.value, 10);
+        if (isNaN(val)) val = 65;
+        updateState('projections.retirementAge', val);
+      });
+
+      var projReturnRateInput = document.getElementById('projReturnRate');
+      projReturnRateInput.addEventListener('change', function () {
+        var val = parseFloat(projReturnRateInput.value);
+        if (isNaN(val)) val = 7;
+        updateState('projections.annualReturnPct', val);
+      });
     }
 
     /* ========== Populate Retirement Inputs From State ========== */
@@ -1419,6 +1979,18 @@
       document.getElementById('pensionSalary').value = fmt(profile.pension.avgHighestSalary || 0);
       document.getElementById('pensionAvgPeriod').value = String(profile.pension.avgYears || 3);
       document.getElementById('pensionMultiplier').value = profile.pension.multiplierPct || 2;
+
+      // Current balances
+      document.getElementById('ret401kBalance').value = profile.retirement401k.currentBalance || 0;
+      document.getElementById('ret403bBalance').value = profile.retirement403b.currentBalance || 0;
+      document.getElementById('ret457bBalance').value = profile.retirement457b.currentBalance || 0;
+      document.getElementById('iraBalance').value = profile.ira.currentBalance || 0;
+
+      // Projection settings
+      var proj = profile.projections || {};
+      document.getElementById('projCurrentAge').value = proj.currentAge || 30;
+      document.getElementById('projRetirementAge').value = proj.retirementAge || 65;
+      document.getElementById('projReturnRate').value = proj.annualReturnPct || 7;
     }
 
     /* ========== Tax Panel Rendering ========== */
