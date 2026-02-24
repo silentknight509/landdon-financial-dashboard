@@ -158,6 +158,152 @@
       border: 1px solid rgba(255, 255, 255, 0.2);
     }
 
+    .scenario-btn {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--color-white);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    .scenario-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .scenario-btn.saved-flash {
+      background: rgba(46, 204, 113, 0.5);
+      transition: background 0s;
+    }
+
+    /* ========== Comparison Modal ========== */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.visible {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--color-white);
+      max-width: 900px;
+      width: 90%;
+      max-height: 85vh;
+      border-radius: var(--radius);
+      overflow-y: auto;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-header {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .modal-header h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--color-navy);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.6rem;
+      color: var(--color-text-light);
+      cursor: pointer;
+      padding: 4px 8px;
+      line-height: 1;
+      border-radius: 4px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .modal-close:hover {
+      background: var(--color-bg);
+      color: var(--color-danger);
+    }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .compare-table th {
+      background: var(--color-navy);
+      color: var(--color-white);
+      padding: 10px 12px;
+      text-align: right;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      font-weight: 600;
+    }
+
+    .compare-table th:first-child {
+      text-align: left;
+    }
+
+    .compare-table td {
+      padding: 8px 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .compare-table .row-label {
+      text-align: left;
+      font-weight: 600;
+      color: var(--color-navy);
+    }
+
+    .compare-table tr:hover td {
+      background: rgba(0, 0, 0, 0.02);
+    }
+
+    .compare-highlight {
+      background: #fffde7 !important;
+    }
+
+    .compare-delete-btn {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.85rem;
+      cursor: pointer;
+      margin-left: 6px;
+      padding: 2px 5px;
+      border-radius: 3px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .compare-delete-btn:hover {
+      color: var(--color-white);
+      background: var(--color-danger);
+    }
+
     /* ========== Tab Navigation ========== */
     .tab-bar {
       display: flex;
@@ -1003,6 +1149,8 @@
         <button class="profile-btn profile-btn-file" id="saveFileBtn" title="Save to File">&#128190;</button>
         <button class="profile-btn profile-btn-file" id="loadFileBtn" title="Load from File">&#128194;</button>
         <input type="file" id="loadFileInput" accept=".json" style="display:none">
+        <button class="scenario-btn" id="saveScenarioBtn" title="Save Scenario Snapshot">&#128278; Save Scenario</button>
+        <button class="scenario-btn" id="compareBtn" title="Compare Saved Scenarios">Compare Scenarios</button>
       </div>
     </div>
   </header>
@@ -2673,6 +2821,10 @@
       var monthlySurplus = netMonthly - totalMonthlyExpenses;
       var annualSurplus = monthlySurplus * 12;
 
+      // Store computed values for scenario snapshots
+      profile.computedMonthlyTakeHome = netMonthly;
+      profile.computedMonthlySurplus = monthlySurplus;
+
       document.getElementById('budgetSumTakeHome').textContent = fmt(netMonthly);
       document.getElementById('budgetSumExpenses').textContent = fmt(totalMonthlyExpenses);
 
@@ -3095,6 +3247,188 @@
       });
     }
 
+    /* ========== Scenario Comparison ========== */
+    function setupScenarioHandlers() {
+      var saveScenarioBtn = document.getElementById('saveScenarioBtn');
+      var compareBtn = document.getElementById('compareBtn');
+      var compareModal = document.getElementById('compareModal');
+      var closeCompareBtn = document.getElementById('closeCompareBtn');
+
+      // Save Scenario
+      saveScenarioBtn.addEventListener('click', function () {
+        var profile = getActiveProfile();
+        if (!profile.savedScenarios) profile.savedScenarios = [];
+
+        var defaultLabel = 'Scenario ' + (profile.savedScenarios.length + 1);
+        var label = prompt('Scenario label:', defaultLabel);
+        if (label === null) return;
+        if (label.trim() === '') label = defaultLabel;
+
+        var grossIncome = profile.grossIncome || 0;
+        var totalPreTax = profile.totalPreTaxContribution || 0;
+        var totalRetirementPct = grossIncome > 0 ? (totalPreTax / grossIncome) * 100 : 0;
+        var taxBefore = profile.computedFederalTaxPre || 0;
+        var taxAfter = profile.computedFederalTaxPost || 0;
+        var taxesAvoided = taxBefore - taxAfter;
+        var effectiveRate = grossIncome > 0 ? (taxAfter / grossIncome) * 100 : 0;
+
+        var snapshot = {
+          label: label.trim(),
+          timestamp: Date.now(),
+          filingStatus: profile.filingStatus,
+          grossIncome: grossIncome,
+          totalRetirementPct: totalRetirementPct,
+          totalPreTaxContribution: totalPreTax,
+          taxBefore: taxBefore,
+          taxAfter: taxAfter,
+          taxesAvoided: taxesAvoided,
+          effectiveRate: effectiveRate,
+          monthlyTakeHome: profile.computedMonthlyTakeHome || 0,
+          monthlySurplus: profile.computedMonthlySurplus || 0,
+          retirementProjection: profile.computedRetirementProjection || 0,
+          annualPension: profile.computedAnnualPension || 0
+        };
+
+        profile.savedScenarios.push(snapshot);
+        saveState();
+
+        // Visual feedback
+        saveScenarioBtn.classList.add('saved-flash');
+        var origText = saveScenarioBtn.innerHTML;
+        saveScenarioBtn.innerHTML = '&#10003; Saved!';
+        setTimeout(function () {
+          saveScenarioBtn.classList.remove('saved-flash');
+          saveScenarioBtn.innerHTML = origText;
+        }, 1200);
+      });
+
+      // Compare Scenarios
+      compareBtn.addEventListener('click', function () {
+        var profile = getActiveProfile();
+        var scenarios = profile.savedScenarios || [];
+        if (scenarios.length < 2) {
+          alert('Save at least 2 scenarios to compare.');
+          return;
+        }
+        renderComparisonTable(scenarios);
+        compareModal.classList.add('visible');
+      });
+
+      // Close modal via X button
+      closeCompareBtn.addEventListener('click', function () {
+        compareModal.classList.remove('visible');
+      });
+
+      // Close modal via clicking outside
+      compareModal.addEventListener('click', function (e) {
+        if (e.target === compareModal) {
+          compareModal.classList.remove('visible');
+        }
+      });
+    }
+
+    function renderComparisonTable(scenarios) {
+      var compareBody = document.getElementById('compareBody');
+      var compareModal = document.getElementById('compareModal');
+
+      var filingStatusLabels = {
+        single: 'Single',
+        married_jointly: 'Married Filing Jointly',
+        married_separately: 'Married Filing Separately',
+        head_of_household: 'Head of Household'
+      };
+
+      var rows = [
+        { label: 'Filing Status', key: 'filingStatus', format: 'status' },
+        { label: 'Gross Income', key: 'grossIncome', format: 'dollar' },
+        { label: 'Total Retirement Contributions %', key: 'totalRetirementPct', format: 'pct' },
+        { label: 'Pre-tax Contributions', key: 'totalPreTaxContribution', format: 'dollar' },
+        { label: 'Federal Tax (Before Retirement)', key: 'taxBefore', format: 'dollar' },
+        { label: 'Federal Tax (After Retirement)', key: 'taxAfter', format: 'dollar' },
+        { label: 'Taxes Avoided', key: 'taxesAvoided', format: 'dollar' },
+        { label: 'Effective Tax Rate', key: 'effectiveRate', format: 'pct' },
+        { label: 'Monthly Take-Home', key: 'monthlyTakeHome', format: 'dollar' },
+        { label: 'Monthly Surplus/Deficit', key: 'monthlySurplus', format: 'dollar' },
+        { label: 'Projected Retirement Balance', key: 'retirementProjection', format: 'dollar' },
+        { label: 'Annual Pension', key: 'annualPension', format: 'dollar' }
+      ];
+
+      function formatCell(value, format) {
+        if (format === 'dollar') return fmt(value);
+        if (format === 'pct') return fmtPct(value);
+        if (format === 'status') return filingStatusLabels[value] || value;
+        return String(value);
+      }
+
+      // Build the table
+      var html = '<table class="compare-table">';
+
+      // Header row with scenario labels and delete buttons
+      html += '<thead><tr><th></th>';
+      for (var i = 0; i < scenarios.length; i++) {
+        html += '<th>' + escapeHtml(scenarios[i].label);
+        html += ' <button class="compare-delete-btn" data-scenario-idx="' + i + '" title="Delete this scenario">&times;</button>';
+        html += '</th>';
+      }
+      html += '</tr></thead>';
+
+      // Data rows
+      html += '<tbody>';
+      for (var r = 0; r < rows.length; r++) {
+        var row = rows[r];
+        html += '<tr>';
+        html += '<td class="row-label">' + row.label + '</td>';
+
+        var baseVal = scenarios[0][row.key];
+
+        for (var c = 0; c < scenarios.length; c++) {
+          var val = scenarios[c][row.key];
+          var highlight = '';
+
+          // Highlight if numeric value differs by more than 10% from first scenario
+          if (row.format !== 'status' && c > 0 && typeof baseVal === 'number' && typeof val === 'number') {
+            var diff = Math.abs(val - baseVal);
+            var threshold = Math.abs(baseVal) * 0.10;
+            if (baseVal === 0 && val !== 0) {
+              highlight = ' class="compare-highlight"';
+            } else if (baseVal !== 0 && diff > threshold) {
+              highlight = ' class="compare-highlight"';
+            }
+          }
+
+          html += '<td' + highlight + '>' + formatCell(val, row.format) + '</td>';
+        }
+
+        html += '</tr>';
+      }
+      html += '</tbody></table>';
+
+      compareBody.innerHTML = html;
+
+      // Attach delete handlers
+      var deleteButtons = compareBody.querySelectorAll('.compare-delete-btn');
+      for (var d = 0; d < deleteButtons.length; d++) {
+        deleteButtons[d].addEventListener('click', function () {
+          var idx = parseInt(this.getAttribute('data-scenario-idx'), 10);
+          var profile = getActiveProfile();
+          profile.savedScenarios.splice(idx, 1);
+          saveState();
+
+          if (profile.savedScenarios.length < 2) {
+            compareModal.classList.remove('visible');
+          } else {
+            renderComparisonTable(profile.savedScenarios);
+          }
+        });
+      }
+    }
+
+    function escapeHtml(str) {
+      var div = document.createElement('div');
+      div.appendChild(document.createTextNode(str));
+      return div.innerHTML;
+    }
+
     /* ========== App Initialization ========== */
     function initApp() {
       appState = loadState();
@@ -3104,11 +3438,25 @@
       setupRetirementListeners();
       setupBudgetListeners();
       setupProfileHandlers();
+      setupScenarioHandlers();
       recalcAll();
     }
 
     document.addEventListener('DOMContentLoaded', initApp);
   </script>
+
+  <!-- Scenario Comparison Modal -->
+  <div class="modal-overlay" id="compareModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Scenario Comparison</h2>
+        <button class="modal-close" id="closeCompareBtn">&times;</button>
+      </div>
+      <div class="modal-body" id="compareBody">
+        <!-- populated dynamically -->
+      </div>
+    </div>
+  </div>
 
 </body>
 </html>
