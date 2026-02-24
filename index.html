@@ -65,6 +65,47 @@
       opacity: 0.9;
     }
 
+    .banner-right {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .banner-stats-row {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .banner-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .banner-stat-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .banner-stat-value.gold { color: var(--color-gold); }
+    .banner-stat-value.teal { color: var(--color-teal); }
+    .banner-stat-value.white { color: var(--color-white); }
+
+    .banner-stat-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.7);
+      letter-spacing: 0.5px;
+    }
+
+    .banner-stat-sub {
+      font-size: 0.65rem;
+      color: rgba(255, 255, 255, 0.5);
+      margin-top: 1px;
+    }
+
     .profile-selector {
       background: rgba(255, 255, 255, 0.1);
       color: var(--color-white);
@@ -775,6 +816,27 @@
         align-items: flex-start;
       }
 
+      .banner-right {
+        width: 100%;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .banner-stats-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        width: 100%;
+      }
+
+      .banner-stat-value {
+        font-size: 1rem;
+      }
+
+      .banner-stat-label {
+        font-size: 0.6rem;
+      }
+
       .profile-selector {
         width: 100%;
       }
@@ -872,11 +934,31 @@
   <header class="banner">
     <div class="banner-title">
       <h1>Stick It To The Man</h1>
-      <span class="banner-stats">Financial dashboard stats will appear here</span>
     </div>
-    <select class="profile-selector" id="profileSelector">
-      <option value="default">Select Profile</option>
-    </select>
+    <div class="banner-right">
+      <div class="banner-stats-row">
+        <div class="banner-stat">
+          <span class="banner-stat-value gold" id="bannerTaxesAvoided">$0</span>
+          <span class="banner-stat-label">Taxes Avoided</span>
+        </div>
+        <div class="banner-stat">
+          <span class="banner-stat-value teal" id="bannerRetirement">$0</span>
+          <span class="banner-stat-label">To Retirement</span>
+        </div>
+        <div class="banner-stat">
+          <span class="banner-stat-value white" id="bannerEffRate">0%</span>
+          <span class="banner-stat-label">Effective Rate</span>
+        </div>
+        <div class="banner-stat">
+          <span class="banner-stat-value white" id="bannerProjected">$0</span>
+          <span class="banner-stat-label">At Retirement</span>
+          <span class="banner-stat-sub" id="bannerPensionSub"></span>
+        </div>
+      </div>
+      <select class="profile-selector" id="profileSelector">
+        <option value="default">Select Profile</option>
+      </select>
+    </div>
   </header>
 
   <!-- Tab Navigation -->
@@ -1528,6 +1610,45 @@
       renderRetirementPanel();
       renderTaxPanel();
       renderBudgetPanel();
+      renderBanner();
+    }
+
+    /* ========== Banner Stats Rendering ========== */
+    function renderBanner() {
+      if (!appState) return;
+      var profile = getActiveProfile();
+
+      // Taxes Avoided: pre-retirement tax minus post-retirement tax
+      var taxPre = profile.computedFederalTaxPre || 0;
+      var taxPost = profile.computedFederalTaxPost || 0;
+      var taxesAvoided = taxPre - taxPost;
+
+      // To Retirement: total employee + employer contributions
+      var totalToRetirement = profile.computedTotalToRetirement || 0;
+
+      // Effective Rate: post-retirement tax / gross income
+      var grossIncome = profile.grossIncome || 0;
+      var effRate = grossIncome > 0 ? (taxPost / grossIncome) * 100 : 0;
+
+      // At Retirement: projected combined total at retirement age
+      var retirementProjection = profile.computedRetirementProjection || 0;
+
+      // Annual pension (if configured)
+      var annualPension = profile.computedAnnualPension || 0;
+
+      // Populate banner stat values
+      document.getElementById('bannerTaxesAvoided').textContent = fmt(taxesAvoided);
+      document.getElementById('bannerRetirement').textContent = fmt(totalToRetirement);
+      document.getElementById('bannerEffRate').textContent = fmtPct(effRate);
+      document.getElementById('bannerProjected').textContent = fmtShort(retirementProjection);
+
+      // Pension subtitle
+      var pensionSub = document.getElementById('bannerPensionSub');
+      if (annualPension > 0) {
+        pensionSub.textContent = '(+ ' + fmtShort(annualPension) + '/yr pension)';
+      } else {
+        pensionSub.textContent = '';
+      }
     }
 
     /* ========== Formatting Helpers ========== */
@@ -1537,6 +1658,12 @@
 
     function fmtPct(n) {
       return Number(n).toFixed(1) + '%';
+    }
+
+    function fmtShort(n) {
+      if (n >= 1000000) return '$' + (n / 1000000).toFixed(1) + 'M';
+      if (n >= 1000) return '$' + (n / 1000).toFixed(0) + 'K';
+      return fmt(n);
     }
 
     /* ========== Core Tax Calculation ========== */
@@ -1770,6 +1897,10 @@
       document.getElementById('retSumTotal').textContent = fmt(totalEmployeeContrib + totalEmployerContrib);
       document.getElementById('retSumPension').textContent = fmt(annualPension);
 
+      // --- Store computed values for banner ---
+      profile.computedTotalToRetirement = totalEmployeeContrib + totalEmployerContrib;
+      profile.computedAnnualPension = annualPension;
+
       // --- Render Projection Chart ---
       renderProjectionChart();
     }
@@ -1879,6 +2010,11 @@
         });
         entry.combined = combined;
         yearlyData.push(entry);
+      }
+
+      // Store final combined projection for banner
+      if (yearlyData.length > 0) {
+        profile.computedRetirementProjection = yearlyData[yearlyData.length - 1].combined;
       }
 
       // Filter to only accounts with data
@@ -2614,7 +2750,8 @@
       populateBracketTable('bracketTablePre', resultPre.breakdown, 'totalTaxableIncPre', 'totalTaxPre');
       populateBracketTable('bracketTablePost', resultPost.breakdown, 'totalTaxableIncPost', 'totalTaxPost');
 
-      // Store post-retirement federal tax on profile for budget panel
+      // Store tax values on profile for budget panel and banner
+      profile.computedFederalTaxPre = resultPre.totalTax;
       profile.computedFederalTaxPost = resultPost.totalTax;
 
       // Populate summary card
