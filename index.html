@@ -308,9 +308,185 @@
       });
     })();
 
+    /* ========== Default State ========== */
+    const DEFAULT_STATE = {
+      profileName: 'Default',
+      filingStatus: 'single',
+      grossIncome: 100000,
+      standardDeductionOverride: null,
+      taxYear: 2024,
+      retirement401k: { contributionPct: 6, employerMatchPct: 3 },
+      retirement403b: { contributionPct: 0, employerMatchPct: 0 },
+      retirement457b: { contributionPct: 0, employerMatchPct: 0 },
+      ira: { type: 'traditional', annualContribution: 0 },
+      pension: { yearsOfService: 0, avgHighestSalary: 0, multiplierPct: 2, avgYears: 3 },
+      projections: { currentAge: 30, retirementAge: 65, annualReturnPct: 7 },
+      stateTaxPct: 0,
+      expenses: [
+        { category: 'Housing', monthly: 0 },
+        { category: 'Utilities', monthly: 0 },
+        { category: 'Transportation', monthly: 0 },
+        { category: 'Food', monthly: 0 },
+        { category: 'Insurance', monthly: 0 },
+        { category: 'Debt Payments', monthly: 0 },
+        { category: 'Personal', monthly: 0 }
+      ],
+      savedScenarios: []
+    };
+
+    /* ========== Tax Brackets ========== */
+    const TAX_BRACKETS = {
+      2024: {
+        single: [
+          { min: 0, max: 11600, rate: 0.10 },
+          { min: 11600, max: 47150, rate: 0.12 },
+          { min: 47150, max: 100525, rate: 0.22 },
+          { min: 100525, max: 191950, rate: 0.24 },
+          { min: 191950, max: 243725, rate: 0.32 },
+          { min: 243725, max: 609350, rate: 0.35 },
+          { min: 609350, max: Infinity, rate: 0.37 }
+        ],
+        married_jointly: [
+          { min: 0, max: 23200, rate: 0.10 },
+          { min: 23200, max: 94300, rate: 0.12 },
+          { min: 94300, max: 201050, rate: 0.22 },
+          { min: 201050, max: 383900, rate: 0.24 },
+          { min: 383900, max: 487450, rate: 0.32 },
+          { min: 487450, max: 731200, rate: 0.35 },
+          { min: 731200, max: Infinity, rate: 0.37 }
+        ],
+        married_separately: [
+          { min: 0, max: 11600, rate: 0.10 },
+          { min: 11600, max: 47150, rate: 0.12 },
+          { min: 47150, max: 100525, rate: 0.22 },
+          { min: 100525, max: 191950, rate: 0.24 },
+          { min: 191950, max: 243725, rate: 0.32 },
+          { min: 243725, max: 365600, rate: 0.35 },
+          { min: 365600, max: Infinity, rate: 0.37 }
+        ],
+        head_of_household: [
+          { min: 0, max: 16550, rate: 0.10 },
+          { min: 16550, max: 63100, rate: 0.12 },
+          { min: 63100, max: 100500, rate: 0.22 },
+          { min: 100500, max: 191950, rate: 0.24 },
+          { min: 191950, max: 243700, rate: 0.32 },
+          { min: 243700, max: 609350, rate: 0.35 },
+          { min: 609350, max: Infinity, rate: 0.37 }
+        ]
+      },
+      2025: {
+        single: [
+          { min: 0, max: 11925, rate: 0.10 },
+          { min: 11925, max: 48475, rate: 0.12 },
+          { min: 48475, max: 103350, rate: 0.22 },
+          { min: 103350, max: 197300, rate: 0.24 },
+          { min: 197300, max: 250525, rate: 0.32 },
+          { min: 250525, max: 626350, rate: 0.35 },
+          { min: 626350, max: Infinity, rate: 0.37 }
+        ],
+        married_jointly: [
+          { min: 0, max: 23850, rate: 0.10 },
+          { min: 23850, max: 96950, rate: 0.12 },
+          { min: 96950, max: 206700, rate: 0.22 },
+          { min: 206700, max: 394600, rate: 0.24 },
+          { min: 394600, max: 501050, rate: 0.32 },
+          { min: 501050, max: 751600, rate: 0.35 },
+          { min: 751600, max: Infinity, rate: 0.37 }
+        ],
+        married_separately: [
+          { min: 0, max: 11925, rate: 0.10 },
+          { min: 11925, max: 48475, rate: 0.12 },
+          { min: 48475, max: 103350, rate: 0.22 },
+          { min: 103350, max: 197300, rate: 0.24 },
+          { min: 197300, max: 250525, rate: 0.32 },
+          { min: 250525, max: 375800, rate: 0.35 },
+          { min: 375800, max: Infinity, rate: 0.37 }
+        ],
+        head_of_household: [
+          { min: 0, max: 17000, rate: 0.10 },
+          { min: 17000, max: 64850, rate: 0.12 },
+          { min: 64850, max: 103350, rate: 0.22 },
+          { min: 103350, max: 197300, rate: 0.24 },
+          { min: 197300, max: 250500, rate: 0.32 },
+          { min: 250500, max: 626350, rate: 0.35 },
+          { min: 626350, max: Infinity, rate: 0.37 }
+        ]
+      }
+    };
+
+    /* ========== Standard Deductions & IRS Limits ========== */
+    const STANDARD_DEDUCTIONS = {
+      2024: { single: 14600, married_jointly: 29200, married_separately: 14600, head_of_household: 21900 },
+      2025: { single: 15000, married_jointly: 30000, married_separately: 15000, head_of_household: 22500 }
+    };
+
+    const IRS_LIMITS = {
+      2024: { _401k: 23000, _403b: 23000, _457b: 23000, ira: 7000, catchup401k: 7500, catchupIra: 1000 },
+      2025: { _401k: 23500, _403b: 23500, _457b: 23500, ira: 7000, catchup401k: 7500, catchupIra: 1000 }
+    };
+
+    const FICA_RATE = 0.0765;
+    const SS_WAGE_BASE = { 2024: 168600, 2025: 176100 };
+
+    /* ========== State Management ========== */
+    let appState = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem('sittm_profiles');
+        if (raw) {
+          return JSON.parse(raw);
+        }
+      } catch (e) {
+        console.warn('Failed to load state from localStorage:', e);
+      }
+      return { profiles: [structuredClone(DEFAULT_STATE)], activeIndex: 0 };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('sittm_profiles', JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Failed to save state to localStorage:', e);
+      }
+    }
+
+    function getActiveProfile() {
+      return appState.profiles[appState.activeIndex];
+    }
+
+    function updateState(path, value) {
+      const profile = getActiveProfile();
+      const keys = path.split('.');
+      let target = profile;
+      for (let i = 0; i < keys.length - 1; i++) {
+        target = target[keys[i]];
+      }
+      target[keys[keys.length - 1]] = value;
+      saveState();
+      recalcAll();
+    }
+
+    function recalcAll() {
+      console.log('recalc');
+    }
+
+    /* ========== Core Tax Calculation ========== */
+    function calculateTax(taxableIncome, brackets) {
+      let totalTax = 0;
+      const breakdown = [];
+      for (const bracket of brackets) {
+        const incomeInBracket = Math.max(0, Math.min(taxableIncome, bracket.max) - bracket.min);
+        const taxInBracket = incomeInBracket * bracket.rate;
+        breakdown.push({ ...bracket, income: incomeInBracket, tax: taxInBracket });
+        totalTax += taxInBracket;
+      }
+      return { totalTax, breakdown };
+    }
+
     /* ========== App Initialization ========== */
     function initApp() {
-      // Placeholder: will be expanded as features are built
+      appState = loadState();
     }
 
     document.addEventListener('DOMContentLoaded', initApp);
