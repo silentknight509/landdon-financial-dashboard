@@ -351,6 +351,98 @@
       color: var(--color-text-light);
     }
 
+    /* ========== Retirement Account Cards ========== */
+    .account-card {
+      background: var(--color-white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-card);
+      padding: 24px;
+      margin-bottom: 20px;
+      border-left: 4px solid var(--color-border);
+    }
+
+    .account-card h2 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+      color: var(--color-navy);
+    }
+
+    .account-card.accent-teal { border-left-color: #2ecc71; }
+    .account-card.accent-blue { border-left-color: #3498db; }
+    .account-card.accent-purple { border-left-color: #9b59b6; }
+    .account-card.accent-orange { border-left-color: #e67e22; }
+    .account-card.accent-gold { border-left-color: #f39c12; }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+    }
+
+    .slider-row input[type="text"],
+    .slider-row input[type="number"] {
+      width: 80px;
+      flex: 0 0 80px;
+      text-align: right;
+    }
+
+    .readonly-value {
+      display: inline-block;
+      background: #f0f2f5;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      font-size: 0.95rem;
+      color: var(--color-text);
+      min-width: 120px;
+    }
+
+    .limit-warning {
+      display: none;
+      font-size: 0.8rem;
+      color: #e67e22;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .limit-warning.visible {
+      display: block;
+    }
+
+    .retirement-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .retirement-summary .summary-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .retirement-summary .summary-label {
+      font-size: 0.8rem;
+      color: var(--color-text-light);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin-bottom: 2px;
+    }
+
+    .retirement-summary .summary-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--color-navy);
+    }
+
+    .retirement-summary .summary-highlight .summary-value {
+      color: var(--color-gold);
+    }
+
     /* ========== Responsive ========== */
     @media (max-width: 640px) {
       .banner {
@@ -386,8 +478,19 @@
         font-size: 0.78rem;
       }
 
-      .summary-grid {
+      .summary-grid,
+      .retirement-summary {
         grid-template-columns: 1fr;
+      }
+
+      .account-card {
+        padding: 16px;
+      }
+
+      .slider-row input[type="text"],
+      .slider-row input[type="number"] {
+        width: 64px;
+        flex: 0 0 64px;
       }
 
       .tax-table {
@@ -550,10 +653,181 @@
 
     <!-- Retirement Planner Panel -->
     <section class="panel" id="panel-retirement">
-      <div class="card">
-        <h2>Retirement Planner</h2>
-        <p>Project retirement savings growth over time. Inputs for current savings, monthly contributions, expected return rate, and retirement age will be built here, along with a growth chart.</p>
+
+      <!-- 401(k) Card -->
+      <div class="account-card accent-teal">
+        <h2>401(k)</h2>
+        <div class="input-group" style="margin-top: 12px;">
+          <label>Your Contribution %</label>
+          <div class="slider-row">
+            <input type="range" id="ret401kSlider" min="0" max="100" step="1" value="6">
+            <input type="text" id="ret401kPctInput" value="6%">
+          </div>
+          <div style="margin-top: 6px;">
+            <span class="readonly-value" id="ret401kDollar">$0.00</span>
+            <span class="limit-warning" id="ret401kWarning">Exceeds IRS limit</span>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Employer Match %</label>
+          <div class="slider-row">
+            <input type="range" id="ret401kMatchSlider" min="0" max="20" step="0.5" value="3">
+            <input type="text" id="ret401kMatchPctInput" value="3%">
+          </div>
+          <div style="margin-top: 6px;">
+            <label style="font-size: 0.8rem; color: var(--color-text-light);">Employer Match</label>
+            <span class="readonly-value" id="ret401kMatchDollar">$0.00</span>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Total Going to Retirement</label>
+          <span class="readonly-value" id="ret401kTotal">$0.00</span>
+        </div>
       </div>
+
+      <!-- 403(b) Card -->
+      <div class="account-card accent-blue">
+        <h2>403(b)</h2>
+        <div class="input-group" style="margin-top: 12px;">
+          <label>Your Contribution %</label>
+          <div class="slider-row">
+            <input type="range" id="ret403bSlider" min="0" max="100" step="1" value="0">
+            <input type="text" id="ret403bPctInput" value="0%">
+          </div>
+          <div style="margin-top: 6px;">
+            <span class="readonly-value" id="ret403bDollar">$0.00</span>
+            <span class="limit-warning" id="ret403bWarning">Exceeds IRS limit</span>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Employer Match %</label>
+          <div class="slider-row">
+            <input type="range" id="ret403bMatchSlider" min="0" max="20" step="0.5" value="0">
+            <input type="text" id="ret403bMatchPctInput" value="0%">
+          </div>
+          <div style="margin-top: 6px;">
+            <label style="font-size: 0.8rem; color: var(--color-text-light);">Employer Match</label>
+            <span class="readonly-value" id="ret403bMatchDollar">$0.00</span>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Total Going to Retirement</label>
+          <span class="readonly-value" id="ret403bTotal">$0.00</span>
+        </div>
+      </div>
+
+      <!-- 457(b) Card -->
+      <div class="account-card accent-purple">
+        <h2>457(b)</h2>
+        <div class="input-group" style="margin-top: 12px;">
+          <label>Your Contribution %</label>
+          <div class="slider-row">
+            <input type="range" id="ret457bSlider" min="0" max="100" step="1" value="0">
+            <input type="text" id="ret457bPctInput" value="0%">
+          </div>
+          <div style="margin-top: 6px;">
+            <span class="readonly-value" id="ret457bDollar">$0.00</span>
+            <span class="limit-warning" id="ret457bWarning">Exceeds IRS limit</span>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Employer Match %</label>
+          <div class="slider-row">
+            <input type="range" id="ret457bMatchSlider" min="0" max="20" step="0.5" value="0">
+            <input type="text" id="ret457bMatchPctInput" value="0%">
+          </div>
+          <div style="margin-top: 6px;">
+            <label style="font-size: 0.8rem; color: var(--color-text-light);">Employer Match</label>
+            <span class="readonly-value" id="ret457bMatchDollar">$0.00</span>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Total Going to Retirement</label>
+          <span class="readonly-value" id="ret457bTotal">$0.00</span>
+        </div>
+      </div>
+
+      <!-- IRA Card -->
+      <div class="account-card accent-orange">
+        <h2>IRA</h2>
+        <div class="input-group" style="margin-top: 12px;">
+          <label>Type</label>
+          <div class="pill-group" id="iraTypePills">
+            <button class="pill-btn pill-active" data-ira-type="traditional">Traditional</button>
+            <button class="pill-btn" data-ira-type="roth">Roth</button>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Annual Contribution</label>
+          <input type="text" id="iraContribInput" placeholder="$0.00" style="max-width: 200px;">
+          <span class="limit-warning" id="iraWarning">Exceeds IRS limit</span>
+        </div>
+        <p id="iraRothNote" style="font-size: 0.85rem; color: var(--color-text-light); margin-top: 4px; display: none;">Roth contributions do not reduce taxable income</p>
+      </div>
+
+      <!-- Teacher Pension Estimator Card -->
+      <div class="account-card accent-gold">
+        <h2>Teacher Pension Estimator</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px;">
+          <div class="input-group">
+            <label for="pensionYears">Years of Service</label>
+            <input type="number" id="pensionYears" min="0" max="50" step="1" value="0">
+          </div>
+          <div class="input-group">
+            <label for="pensionSalary">Average Highest Salary</label>
+            <input type="text" id="pensionSalary" placeholder="$0.00">
+          </div>
+          <div class="input-group">
+            <label for="pensionAvgPeriod">Salary Average Period</label>
+            <select id="pensionAvgPeriod">
+              <option value="3">3-year</option>
+              <option value="5">5-year</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="pensionMultiplier">Multiplier %</label>
+            <input type="number" id="pensionMultiplier" min="0" max="10" step="0.1" value="2">
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px;">
+          <div class="input-group">
+            <label>Estimated Annual Pension</label>
+            <span class="readonly-value" id="pensionAnnual">$0.00</span>
+          </div>
+          <div class="input-group">
+            <label>Estimated Monthly Pension</label>
+            <span class="readonly-value" id="pensionMonthly">$0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Retirement Summary Card -->
+      <div class="card">
+        <h2>Retirement Summary</h2>
+        <div class="retirement-summary" style="margin-top: 12px;">
+          <div class="summary-item">
+            <span class="summary-label">Total Annual Employee Contributions</span>
+            <span class="summary-value" id="retSumEmployee">$0.00</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Total Employer Contributions</span>
+            <span class="summary-value" id="retSumEmployer">$0.00</span>
+          </div>
+          <div class="summary-item summary-highlight">
+            <span class="summary-label">Total Taxable Income Reduction</span>
+            <span class="summary-value" id="retSumTaxReduction">$0.00</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Total Money Going to Retirement</span>
+            <span class="summary-value" id="retSumTotal">$0.00</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Estimated Annual Pension Income</span>
+            <span class="summary-value" id="retSumPension">$0.00</span>
+          </div>
+        </div>
+      </div>
+
     </section>
 
     <!-- Budget Tracker Panel -->
@@ -750,6 +1024,7 @@
     }
 
     function recalcAll() {
+      renderRetirementPanel();
       renderTaxPanel();
     }
 
@@ -893,6 +1168,259 @@
       document.getElementById(totalTaxId).textContent = fmt(totalTax);
     }
 
+    /* ========== Retirement Panel Rendering ========== */
+    function renderRetirementPanel() {
+      if (!appState) return;
+      var profile = getActiveProfile();
+      var grossIncome = profile.grossIncome || 0;
+      var year = profile.taxYear;
+      var limits = IRS_LIMITS[year] || IRS_LIMITS[2024];
+
+      // --- 401(k), 403(b), 457(b) calculations ---
+      var accounts = [
+        { key: 'retirement401k', prefix: 'ret401k', limitKey: '_401k' },
+        { key: 'retirement403b', prefix: 'ret403b', limitKey: '_403b' },
+        { key: 'retirement457b', prefix: 'ret457b', limitKey: '_457b' }
+      ];
+
+      var totalEmployeeContrib = 0;
+      var totalEmployerContrib = 0;
+      var totalPreTax = 0;
+
+      accounts.forEach(function (acct) {
+        var data = profile[acct.key];
+        var pct = data.contributionPct || 0;
+        var matchPct = data.employerMatchPct || 0;
+        var dollarAmt = grossIncome * pct / 100;
+        var matchAmt = grossIncome * matchPct / 100;
+        var total = dollarAmt + matchAmt;
+        var limit = limits[acct.limitKey];
+
+        // Update displayed values
+        document.getElementById(acct.prefix + 'Dollar').textContent = fmt(dollarAmt);
+        document.getElementById(acct.prefix + 'MatchDollar').textContent = fmt(matchAmt);
+        document.getElementById(acct.prefix + 'Total').textContent = fmt(total);
+
+        // IRS limit warning
+        var warning = document.getElementById(acct.prefix + 'Warning');
+        if (dollarAmt > limit) {
+          warning.textContent = 'Exceeds IRS limit of ' + fmt(limit);
+          warning.classList.add('visible');
+        } else {
+          warning.classList.remove('visible');
+        }
+
+        totalEmployeeContrib += dollarAmt;
+        totalEmployerContrib += matchAmt;
+        totalPreTax += dollarAmt; // 401k, 403b, 457b are all pre-tax
+      });
+
+      // --- IRA ---
+      var iraData = profile.ira;
+      var iraContrib = iraData.annualContribution || 0;
+      var iraLimit = limits.ira;
+
+      var iraWarning = document.getElementById('iraWarning');
+      if (iraContrib > iraLimit) {
+        iraWarning.textContent = 'Exceeds IRS limit of ' + fmt(iraLimit);
+        iraWarning.classList.add('visible');
+      } else {
+        iraWarning.classList.remove('visible');
+      }
+
+      // Roth note visibility
+      var rothNote = document.getElementById('iraRothNote');
+      if (iraData.type === 'roth') {
+        rothNote.style.display = 'block';
+      } else {
+        rothNote.style.display = 'none';
+      }
+
+      totalEmployeeContrib += iraContrib;
+
+      // Only traditional IRA reduces taxable income, not Roth
+      if (iraData.type === 'traditional') {
+        totalPreTax += iraContrib;
+      }
+
+      // --- Pension ---
+      var pensionData = profile.pension;
+      var pensionYears = pensionData.yearsOfService || 0;
+      var pensionSalary = pensionData.avgHighestSalary || 0;
+      var pensionMultiplier = pensionData.multiplierPct || 2;
+      var annualPension = pensionYears * pensionSalary * pensionMultiplier / 100;
+      var monthlyPension = annualPension / 12;
+
+      document.getElementById('pensionAnnual').textContent = fmt(annualPension);
+      document.getElementById('pensionMonthly').textContent = fmt(monthlyPension);
+
+      // --- Store totalPreTaxContribution on profile for tax panel ---
+      profile.totalPreTaxContribution = totalPreTax;
+
+      // --- Update Retirement Summary ---
+      document.getElementById('retSumEmployee').textContent = fmt(totalEmployeeContrib);
+      document.getElementById('retSumEmployer').textContent = fmt(totalEmployerContrib);
+      document.getElementById('retSumTaxReduction').textContent = fmt(totalPreTax);
+      document.getElementById('retSumTotal').textContent = fmt(totalEmployeeContrib + totalEmployerContrib);
+      document.getElementById('retSumPension').textContent = fmt(annualPension);
+    }
+
+    /* ========== Retirement Panel Event Listeners ========== */
+    function setupRetirementListeners() {
+      // Slider + text input sync for contribution percentages
+      var sliderPairs = [
+        { slider: 'ret401kSlider', input: 'ret401kPctInput', stateKey: 'retirement401k.contributionPct', min: 0, max: 100 },
+        { slider: 'ret401kMatchSlider', input: 'ret401kMatchPctInput', stateKey: 'retirement401k.employerMatchPct', min: 0, max: 20 },
+        { slider: 'ret403bSlider', input: 'ret403bPctInput', stateKey: 'retirement403b.contributionPct', min: 0, max: 100 },
+        { slider: 'ret403bMatchSlider', input: 'ret403bMatchPctInput', stateKey: 'retirement403b.employerMatchPct', min: 0, max: 20 },
+        { slider: 'ret457bSlider', input: 'ret457bPctInput', stateKey: 'retirement457b.contributionPct', min: 0, max: 100 },
+        { slider: 'ret457bMatchSlider', input: 'ret457bMatchPctInput', stateKey: 'retirement457b.employerMatchPct', min: 0, max: 20 }
+      ];
+
+      sliderPairs.forEach(function (pair) {
+        var slider = document.getElementById(pair.slider);
+        var textInput = document.getElementById(pair.input);
+
+        // Slider changes: update text input and state
+        slider.addEventListener('input', function () {
+          var val = parseFloat(slider.value);
+          textInput.value = val + '%';
+          var keys = pair.stateKey.split('.');
+          var profile = getActiveProfile();
+          profile[keys[0]][keys[1]] = val;
+          saveState();
+          recalcAll();
+        });
+
+        // Text input changes: clamp, update slider and state
+        textInput.addEventListener('change', function () {
+          var raw = parseFloat(textInput.value.replace('%', ''));
+          if (isNaN(raw)) raw = 0;
+          raw = Math.max(pair.min, Math.min(pair.max, raw));
+          textInput.value = raw + '%';
+          slider.value = raw;
+          var keys = pair.stateKey.split('.');
+          var profile = getActiveProfile();
+          profile[keys[0]][keys[1]] = raw;
+          saveState();
+          recalcAll();
+        });
+      });
+
+      // IRA type pills
+      var iraPills = document.getElementById('iraTypePills');
+      iraPills.addEventListener('click', function (e) {
+        var btn = e.target.closest('.pill-btn');
+        if (!btn) return;
+        var type = btn.getAttribute('data-ira-type');
+
+        iraPills.querySelectorAll('.pill-btn').forEach(function (b) {
+          b.classList.remove('pill-active');
+        });
+        btn.classList.add('pill-active');
+
+        updateState('ira.type', type);
+      });
+
+      // IRA contribution input
+      var iraInput = document.getElementById('iraContribInput');
+      iraInput.addEventListener('focus', function () {
+        var profile = getActiveProfile();
+        var raw = profile.ira.annualContribution;
+        if (raw !== null && raw !== undefined && raw !== 0) {
+          iraInput.value = raw;
+        } else {
+          iraInput.value = '';
+        }
+      });
+      iraInput.addEventListener('blur', function () {
+        var val = parseMoneyInput(iraInput.value);
+        if (isNaN(val)) val = 0;
+        iraInput.value = fmt(val);
+        updateState('ira.annualContribution', val);
+      });
+
+      // Pension inputs
+      var pensionYearsInput = document.getElementById('pensionYears');
+      pensionYearsInput.addEventListener('change', function () {
+        var val = parseInt(pensionYearsInput.value, 10);
+        if (isNaN(val)) val = 0;
+        updateState('pension.yearsOfService', val);
+      });
+
+      var pensionSalaryInput = document.getElementById('pensionSalary');
+      pensionSalaryInput.addEventListener('focus', function () {
+        var profile = getActiveProfile();
+        var raw = profile.pension.avgHighestSalary;
+        if (raw !== null && raw !== undefined && raw !== 0) {
+          pensionSalaryInput.value = raw;
+        } else {
+          pensionSalaryInput.value = '';
+        }
+      });
+      pensionSalaryInput.addEventListener('blur', function () {
+        var val = parseMoneyInput(pensionSalaryInput.value);
+        if (isNaN(val)) val = 0;
+        pensionSalaryInput.value = fmt(val);
+        updateState('pension.avgHighestSalary', val);
+      });
+
+      var pensionAvgPeriodSelect = document.getElementById('pensionAvgPeriod');
+      pensionAvgPeriodSelect.addEventListener('change', function () {
+        var val = parseInt(pensionAvgPeriodSelect.value, 10);
+        updateState('pension.avgYears', val);
+      });
+
+      var pensionMultiplierInput = document.getElementById('pensionMultiplier');
+      pensionMultiplierInput.addEventListener('change', function () {
+        var val = parseFloat(pensionMultiplierInput.value);
+        if (isNaN(val)) val = 0;
+        updateState('pension.multiplierPct', val);
+      });
+    }
+
+    /* ========== Populate Retirement Inputs From State ========== */
+    function populateRetirementInputsFromState() {
+      var profile = getActiveProfile();
+
+      // 401k, 403b, 457b sliders and text inputs
+      var accountFields = [
+        { key: 'retirement401k', sliderPrefix: 'ret401k', matchSliderPrefix: 'ret401kMatch' },
+        { key: 'retirement403b', sliderPrefix: 'ret403b', matchSliderPrefix: 'ret403bMatch' },
+        { key: 'retirement457b', sliderPrefix: 'ret457b', matchSliderPrefix: 'ret457bMatch' }
+      ];
+
+      accountFields.forEach(function (acct) {
+        var data = profile[acct.key];
+        var contribPct = data.contributionPct || 0;
+        var matchPct = data.employerMatchPct || 0;
+
+        document.getElementById(acct.sliderPrefix + 'Slider').value = contribPct;
+        document.getElementById(acct.sliderPrefix + 'PctInput').value = contribPct + '%';
+        document.getElementById(acct.matchSliderPrefix + 'Slider').value = matchPct;
+        document.getElementById(acct.matchSliderPrefix + 'PctInput').value = matchPct + '%';
+      });
+
+      // IRA type pills
+      var iraType = profile.ira.type || 'traditional';
+      var iraPills = document.getElementById('iraTypePills');
+      iraPills.querySelectorAll('.pill-btn').forEach(function (btn) {
+        btn.classList.remove('pill-active');
+        if (btn.getAttribute('data-ira-type') === iraType) {
+          btn.classList.add('pill-active');
+        }
+      });
+
+      // IRA contribution
+      document.getElementById('iraContribInput').value = fmt(profile.ira.annualContribution || 0);
+
+      // Pension
+      document.getElementById('pensionYears').value = profile.pension.yearsOfService || 0;
+      document.getElementById('pensionSalary').value = fmt(profile.pension.avgHighestSalary || 0);
+      document.getElementById('pensionAvgPeriod').value = String(profile.pension.avgYears || 3);
+      document.getElementById('pensionMultiplier').value = profile.pension.multiplierPct || 2;
+    }
+
     /* ========== Tax Panel Rendering ========== */
     function renderTaxPanel() {
       if (!appState) return;
@@ -910,15 +1438,15 @@
         stdDed = STANDARD_DEDUCTIONS[year][status];
       }
 
-      // Retirement contributions (placeholder, will be wired in Task 5)
-      var retirementContributions = 0;
+      // Retirement contributions (computed by renderRetirementPanel)
+      var retirementContributions = profile.totalPreTaxContribution || 0;
 
       // Calculate taxable income before retirement
       var taxableIncomePre = Math.max(0, grossIncome - stdDed);
       var brackets = TAX_BRACKETS[year][status];
       var resultPre = calculateTax(taxableIncomePre, brackets);
 
-      // Calculate taxable income after retirement (same for now)
+      // Calculate taxable income after retirement deductions
       var taxableIncomePost = Math.max(0, grossIncome - stdDed - retirementContributions);
       var resultPost = calculateTax(taxableIncomePost, brackets);
 
@@ -1091,7 +1619,9 @@
     function initApp() {
       appState = loadState();
       populateInputsFromState();
+      populateRetirementInputsFromState();
       setupTaxListeners();
+      setupRetirementListeners();
       recalcAll();
     }
 
