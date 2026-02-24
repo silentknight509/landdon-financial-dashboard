@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stick It To The Man - Financial Dashboard</title>
+  <style>
+    /* ========== Custom Properties ========== */
+    :root {
+      --color-navy: #1a2332;
+      --color-teal: #2ecc71;
+      --color-gold: #f39c12;
+      --color-danger: #e74c3c;
+      --color-white: #ffffff;
+      --color-bg: #f0f2f5;
+      --color-text: #333333;
+      --color-text-light: #777777;
+      --color-border: #dde1e6;
+      --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.08);
+      --radius: 8px;
+    }
+
+    /* ========== CSS Reset ========== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* ========== Top Banner ========== */
+    .banner {
+      background: var(--color-navy);
+      color: var(--color-white);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .banner-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .banner-title h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .banner-stats {
+      font-size: 0.85rem;
+      color: var(--color-gold);
+      opacity: 0.9;
+    }
+
+    .profile-selector {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--color-white);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .profile-selector:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .profile-selector option {
+      background: var(--color-navy);
+      color: var(--color-white);
+    }
+
+    /* ========== Tab Navigation ========== */
+    .tab-bar {
+      display: flex;
+      background: var(--color-white);
+      border-bottom: 2px solid var(--color-border);
+      padding: 0 24px;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 14px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--color-text-light);
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--color-text);
+    }
+
+    .tab-btn.active {
+      color: var(--color-teal);
+      border-bottom-color: var(--color-teal);
+    }
+
+    /* ========== Panel Containers ========== */
+    .panels {
+      padding: 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    /* ========== Card Component ========== */
+    .card {
+      background: var(--color-white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-card);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+      color: var(--color-navy);
+    }
+
+    .card p {
+      color: var(--color-text-light);
+      font-size: 0.95rem;
+    }
+
+    /* ========== Input / Slider Styling ========== */
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      color: var(--color-text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--color-teal);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--color-border);
+      border-radius: 3px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      background: var(--color-teal);
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      background: var(--color-teal);
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    /* ========== Responsive ========== */
+    @media (max-width: 640px) {
+      .banner {
+        padding: 12px 16px;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .profile-selector {
+        width: 100%;
+      }
+
+      .tab-bar {
+        padding: 0 8px;
+        overflow-x: auto;
+      }
+
+      .tab-btn {
+        padding: 12px 14px;
+        font-size: 0.85rem;
+      }
+
+      .panels {
+        padding: 16px;
+      }
+
+      .card {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Banner -->
+  <header class="banner">
+    <div class="banner-title">
+      <h1>Stick It To The Man</h1>
+      <span class="banner-stats">Financial dashboard stats will appear here</span>
+    </div>
+    <select class="profile-selector" id="profileSelector">
+      <option value="default">Select Profile</option>
+    </select>
+  </header>
+
+  <!-- Tab Navigation -->
+  <nav class="tab-bar">
+    <button class="tab-btn active" data-tab="tax">Tax Calculator</button>
+    <button class="tab-btn" data-tab="retirement">Retirement Planner</button>
+    <button class="tab-btn" data-tab="budget">Budget Tracker</button>
+  </nav>
+
+  <!-- Panel Containers -->
+  <main class="panels">
+
+    <!-- Tax Calculator Panel -->
+    <section class="panel active" id="panel-tax">
+      <div class="card">
+        <h2>Tax Calculator</h2>
+        <p>Calculate federal and state tax liability, visualize tax brackets, and estimate effective rates. Income inputs, filing status, deductions, and breakdown charts will be built here.</p>
+      </div>
+    </section>
+
+    <!-- Retirement Planner Panel -->
+    <section class="panel" id="panel-retirement">
+      <div class="card">
+        <h2>Retirement Planner</h2>
+        <p>Project retirement savings growth over time. Inputs for current savings, monthly contributions, expected return rate, and retirement age will be built here, along with a growth chart.</p>
+      </div>
+    </section>
+
+    <!-- Budget Tracker Panel -->
+    <section class="panel" id="panel-budget">
+      <div class="card">
+        <h2>Budget Tracker</h2>
+        <p>Track income and expenses by category. Add, edit, and categorize transactions. Summary charts and budget-vs-actual comparisons will be built here.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ========== Tab Switching ========== */
+    (function () {
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const panels = document.querySelectorAll('.panel');
+
+      tabButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var tabName = btn.getAttribute('data-tab');
+
+          // Deactivate all tabs and panels
+          tabButtons.forEach(function (b) { b.classList.remove('active'); });
+          panels.forEach(function (p) { p.classList.remove('active'); });
+
+          // Activate clicked tab and its panel
+          btn.classList.add('active');
+          var target = document.getElementById('panel-' + tabName);
+          if (target) {
+            target.classList.add('active');
+          }
+        });
+      });
+    })();
+
+    /* ========== App Initialization ========== */
+    function initApp() {
+      // Placeholder: will be expanded as features are built
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+
+</body>
+</html>
