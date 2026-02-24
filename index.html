@@ -106,6 +106,13 @@
       margin-top: 1px;
     }
 
+    .profile-controls {
+      display: flex;
+      flex-direction: row;
+      gap: 6px;
+      align-items: center;
+    }
+
     .profile-selector {
       background: rgba(255, 255, 255, 0.1);
       color: var(--color-white);
@@ -124,6 +131,31 @@
     .profile-selector option {
       background: var(--color-navy);
       color: var(--color-white);
+    }
+
+    .profile-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--color-white);
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      padding: 0;
+      line-height: 1;
+    }
+
+    .profile-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .profile-btn-file {
+      border: 1px solid rgba(255, 255, 255, 0.2);
     }
 
     /* ========== Tab Navigation ========== */
@@ -837,8 +869,14 @@
         font-size: 0.6rem;
       }
 
-      .profile-selector {
+      .profile-controls {
         width: 100%;
+        flex-wrap: wrap;
+      }
+
+      .profile-selector {
+        flex: 1;
+        min-width: 0;
       }
 
       .tab-bar {
@@ -955,9 +993,17 @@
           <span class="banner-stat-sub" id="bannerPensionSub"></span>
         </div>
       </div>
-      <select class="profile-selector" id="profileSelector">
-        <option value="default">Select Profile</option>
-      </select>
+      <div class="profile-controls">
+        <select class="profile-selector" id="profileSelector">
+          <!-- populated dynamically -->
+        </select>
+        <button class="profile-btn" id="newProfileBtn" title="New Profile">+</button>
+        <button class="profile-btn" id="renameProfileBtn" title="Rename Profile">&#9998;</button>
+        <button class="profile-btn" id="deleteProfileBtn" title="Delete Profile">&times;</button>
+        <button class="profile-btn profile-btn-file" id="saveFileBtn" title="Save to File">&#128190;</button>
+        <button class="profile-btn profile-btn-file" id="loadFileBtn" title="Load from File">&#128194;</button>
+        <input type="file" id="loadFileInput" accept=".json" style="display:none">
+      </div>
     </div>
   </header>
 
@@ -2912,15 +2958,152 @@
       yearSelect.value = String(profile.taxYear);
     }
 
-    /* ========== App Initialization ========== */
-    function initApp() {
-      appState = loadState();
+    /* ========== Profile Management ========== */
+    function renderProfileSelector() {
+      var selector = document.getElementById('profileSelector');
+      selector.innerHTML = '';
+      appState.profiles.forEach(function (profile, idx) {
+        var opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = profile.profileName || ('Profile ' + (idx + 1));
+        selector.appendChild(opt);
+      });
+      selector.selectedIndex = appState.activeIndex;
+    }
+
+    function repopulateAllInputs() {
       populateInputsFromState();
       populateRetirementInputsFromState();
       populateBudgetInputsFromState();
+    }
+
+    function setupProfileHandlers() {
+      var selector = document.getElementById('profileSelector');
+      var newBtn = document.getElementById('newProfileBtn');
+      var renameBtn = document.getElementById('renameProfileBtn');
+      var deleteBtn = document.getElementById('deleteProfileBtn');
+      var saveBtn = document.getElementById('saveFileBtn');
+      var loadBtn = document.getElementById('loadFileBtn');
+      var loadInput = document.getElementById('loadFileInput');
+
+      // Switch profile
+      selector.addEventListener('change', function () {
+        appState.activeIndex = selector.selectedIndex;
+        saveState();
+        repopulateAllInputs();
+        recalcAll();
+      });
+
+      // New profile
+      newBtn.addEventListener('click', function () {
+        var name = prompt('Profile name:', 'New Profile');
+        if (name === null) return;
+        var newProfile = structuredClone(DEFAULT_STATE);
+        newProfile.profileName = name;
+        appState.profiles.push(newProfile);
+        appState.activeIndex = appState.profiles.length - 1;
+        saveState();
+        renderProfileSelector();
+        repopulateAllInputs();
+        recalcAll();
+      });
+
+      // Rename profile
+      renameBtn.addEventListener('click', function () {
+        var profile = getActiveProfile();
+        var newName = prompt('Rename profile:', profile.profileName);
+        if (newName === null || newName.trim() === '') return;
+        profile.profileName = newName.trim();
+        saveState();
+        renderProfileSelector();
+      });
+
+      // Delete profile
+      deleteBtn.addEventListener('click', function () {
+        if (appState.profiles.length <= 1) {
+          alert('Cannot delete the only profile.');
+          return;
+        }
+        var profile = getActiveProfile();
+        var confirmed = confirm("Delete profile '" + profile.profileName + "'?");
+        if (!confirmed) return;
+        appState.profiles.splice(appState.activeIndex, 1);
+        if (appState.activeIndex >= appState.profiles.length) {
+          appState.activeIndex = appState.profiles.length - 1;
+        }
+        saveState();
+        renderProfileSelector();
+        repopulateAllInputs();
+        recalcAll();
+      });
+
+      // Save to file
+      saveBtn.addEventListener('click', function () {
+        var profile = getActiveProfile();
+        var exportObj = {
+          version: 1,
+          profileName: profile.profileName,
+          data: profile
+        };
+        var jsonStr = JSON.stringify(exportObj, null, 2);
+        var blob = new Blob([jsonStr], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = (profile.profileName || 'profile').replace(/\s+/g, '-').toLowerCase() + '-financial-plan.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      // Load from file
+      loadBtn.addEventListener('click', function () {
+        loadInput.click();
+      });
+
+      loadInput.addEventListener('change', function () {
+        var file = loadInput.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            var parsed = JSON.parse(e.target.result);
+            if (!parsed.version || !parsed.data) {
+              alert('Invalid file: missing version or data properties.');
+              return;
+            }
+            var newProfile = parsed.data;
+            if (!newProfile.profileName) {
+              var name = prompt('Profile name for imported data:', parsed.profileName || 'Imported Profile');
+              if (name === null) name = 'Imported Profile';
+              newProfile.profileName = name;
+            }
+            appState.profiles.push(newProfile);
+            appState.activeIndex = appState.profiles.length - 1;
+            saveState();
+            renderProfileSelector();
+            repopulateAllInputs();
+            recalcAll();
+          } catch (err) {
+            alert('Error loading file: ' + err.message);
+          }
+        };
+        reader.readAsText(file);
+        // Reset so the same file can be loaded again
+        loadInput.value = '';
+      });
+    }
+
+    /* ========== App Initialization ========== */
+    function initApp() {
+      appState = loadState();
+      renderProfileSelector();
+      repopulateAllInputs();
       setupTaxListeners();
       setupRetirementListeners();
       setupBudgetListeners();
+      setupProfileHandlers();
       recalcAll();
     }
 
