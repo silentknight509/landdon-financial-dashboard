@@ -341,13 +341,7 @@
       margin: 0 auto;
     }
 
-    .panel {
-      display: none;
-    }
-
-    .panel.active {
-      display: block;
-    }
+    /* Panel visibility handled by transition rules below */
 
     /* ========== Card Component ========== */
     .card {
@@ -1110,6 +1104,259 @@
         width: 100%;
       }
     }
+
+    /* ========== Currency Class ========== */
+    .currency {
+      text-align: right;
+    }
+
+    /* ========== Panel Transitions ========== */
+    .panel {
+      visibility: hidden;
+      opacity: 0;
+      position: absolute;
+      pointer-events: none;
+      transition: opacity 200ms ease;
+    }
+
+    .panel.active {
+      visibility: visible;
+      opacity: 1;
+      position: static;
+      pointer-events: auto;
+    }
+
+    /* ========== Card Hover Effects ========== */
+    .card,
+    .account-card {
+      transition: box-shadow 0.2s ease;
+    }
+
+    .card:hover,
+    .account-card:hover {
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+    }
+
+    /* ========== Focus Styles ========== */
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus,
+    input[type="range"]:focus {
+      outline: 2px solid var(--color-teal);
+      outline-offset: 2px;
+    }
+
+    /* ========== Invalid Input Flash ========== */
+    .input-invalid {
+      outline: 2px solid var(--color-danger) !important;
+      outline-offset: 2px;
+    }
+
+    /* ========== CSS-only Tooltips ========== */
+    .tooltip {
+      position: relative;
+    }
+
+    [data-tooltip] {
+      position: relative;
+    }
+
+    [data-tooltip]::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--color-navy);
+      color: var(--color-white);
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 400;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s, visibility 0.2s;
+      z-index: 50;
+      margin-bottom: 6px;
+      max-width: 280px;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    [data-tooltip]:hover::after {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* ========== Print Button ========== */
+    .print-btn {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--color-white);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    .print-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* ========== Print Footer ========== */
+    .print-footer {
+      display: none;
+    }
+
+    /* ========== Print Stylesheet ========== */
+    @media print {
+      /* Hide interactive elements */
+      .tab-bar,
+      .profile-controls,
+      .scenario-btn,
+      .print-btn,
+      input[type="range"],
+      .add-category-btn,
+      .remove-btn,
+      .whatif-inputs,
+      .whatif-section,
+      .modal-overlay,
+      .projection-settings,
+      .projection-tooltip,
+      .chart-empty-message {
+        display: none !important;
+      }
+
+      /* Show all panels stacked */
+      .panel {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        position: static !important;
+        pointer-events: auto !important;
+      }
+
+      /* Show banner stats row */
+      .banner-stats-row {
+        display: flex !important;
+      }
+
+      /* Banner: save ink */
+      .banner {
+        background: none !important;
+        color: #000 !important;
+        border-bottom: 2px solid #000;
+        padding: 12px 24px;
+      }
+
+      .banner-title h1 {
+        color: #000 !important;
+      }
+
+      .banner-stat-value.gold,
+      .banner-stat-value.teal,
+      .banner-stat-value.white {
+        color: #000 !important;
+      }
+
+      .banner-stat-label {
+        color: #555 !important;
+      }
+
+      .banner-stat-sub {
+        color: #666 !important;
+      }
+
+      .banner-stats {
+        color: #333 !important;
+      }
+
+      /* Cards: no shadow, thin border */
+      .card,
+      .account-card {
+        box-shadow: none !important;
+        border: 1px solid #ccc;
+        break-inside: avoid;
+      }
+
+      .card:hover,
+      .account-card:hover {
+        box-shadow: none !important;
+      }
+
+      /* Tables: ensure borders print */
+      .tax-table,
+      .compare-table {
+        border: 1px solid #ccc;
+      }
+
+      .tax-table th,
+      .tax-table td,
+      .compare-table th,
+      .compare-table td {
+        border: 1px solid #ddd;
+      }
+
+      /* Canvas chart: hide for print, show img fallback */
+      #projectionChart {
+        display: none !important;
+      }
+
+      .print-chart-img {
+        display: block !important;
+        width: 100%;
+        height: auto;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+      }
+
+      /* Page breaks between panels */
+      #panel-retirement {
+        page-break-before: always;
+      }
+
+      #panel-budget {
+        page-break-before: always;
+      }
+
+      /* Remove max-width constraint */
+      .panels {
+        max-width: 100% !important;
+        padding: 12px !important;
+      }
+
+      /* Print footer */
+      .print-footer {
+        display: block !important;
+        text-align: center;
+        font-size: 0.8rem;
+        color: #777;
+        padding: 16px 0;
+        border-top: 1px solid #ccc;
+        margin-top: 24px;
+      }
+
+      /* Slider text inputs: show just the value */
+      .slider-row input[type="text"],
+      .slider-row input[type="number"] {
+        border: none;
+        background: transparent;
+        font-weight: 600;
+      }
+
+      /* General body for print */
+      body {
+        background: #fff !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1117,7 +1364,7 @@
   <!-- Top Banner -->
   <header class="banner">
     <div class="banner-title">
-      <h1>Stick It To The Man</h1>
+      <h1 data-tooltip="Track how your financial decisions reduce your tax burden">Stick It To The Man</h1>
     </div>
     <div class="banner-right">
       <div class="banner-stats-row">
@@ -1151,6 +1398,7 @@
         <input type="file" id="loadFileInput" accept=".json" style="display:none">
         <button class="scenario-btn" id="saveScenarioBtn" title="Save Scenario Snapshot">&#128278; Save Scenario</button>
         <button class="scenario-btn" id="compareBtn" title="Compare Saved Scenarios">Compare Scenarios</button>
+        <button class="print-btn" id="printBtn" title="Print a summary of all panels">&#128424; Print Summary</button>
       </div>
     </div>
   </header>
@@ -1187,7 +1435,7 @@
           </div>
           <div class="input-group">
             <label for="stdDeductionInput">Standard Deduction</label>
-            <input type="text" id="stdDeductionInput" placeholder="$14,600.00">
+            <input type="text" id="stdDeductionInput" placeholder="$14,600.00" data-tooltip="Amount subtracted from gross income before calculating taxes">
           </div>
           <div class="input-group">
             <label for="taxYearSelect">Tax Year</label>
@@ -1280,7 +1528,7 @@
             <span class="summary-label">Taxes Avoided</span>
             <span class="summary-value" id="sumTaxesAvoided">$0.00</span>
           </div>
-          <div class="summary-item">
+          <div class="summary-item" data-tooltip="Your actual tax rate based on total taxes paid vs gross income">
             <span class="summary-label">Effective Tax Rate</span>
             <span class="summary-value" id="sumEffRate">0.0%</span>
           </div>
@@ -1614,6 +1862,8 @@
       </div>
 
     </section>
+
+    <div class="print-footer" id="printFooter"></div>
 
   </main>
 
@@ -3429,6 +3679,203 @@
       return div.innerHTML;
     }
 
+    /* ========== Print Handler ========== */
+    function setupPrintHandler() {
+      var printBtn = document.getElementById('printBtn');
+      var printFooter = document.getElementById('printFooter');
+
+      printBtn.addEventListener('click', function () {
+        // Set print footer date
+        var today = new Date();
+        var dateStr = today.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        printFooter.textContent = 'Generated on ' + dateStr + ' | Stick It To The Man Financial Dashboard';
+
+        // Convert canvas to image for printing
+        var canvas = document.getElementById('projectionChart');
+        var wrapper = document.getElementById('projectionChartWrapper');
+        var tempImg = null;
+
+        if (canvas && canvas.offsetWidth > 0 && canvas.offsetHeight > 0) {
+          try {
+            var dataUrl = canvas.toDataURL('image/png');
+            tempImg = document.createElement('img');
+            tempImg.src = dataUrl;
+            tempImg.className = 'print-chart-img';
+            tempImg.alt = 'Retirement Growth Projection Chart';
+            tempImg.style.display = 'none'; // Hidden on screen, shown in print CSS
+            wrapper.insertBefore(tempImg, canvas.nextSibling);
+          } catch (e) {
+            console.warn('Could not convert canvas for printing:', e);
+          }
+        }
+
+        // Print
+        window.print();
+
+        // Cleanup after print
+        function cleanup() {
+          if (tempImg && tempImg.parentNode) {
+            tempImg.parentNode.removeChild(tempImg);
+          }
+        }
+
+        if (window.onafterprint !== undefined) {
+          window.onafterprint = function () {
+            cleanup();
+            window.onafterprint = null;
+          };
+        } else {
+          // Fallback for browsers without onafterprint
+          setTimeout(cleanup, 1000);
+        }
+      });
+    }
+
+    /* ========== Input Validation ========== */
+    function flashInvalid(el) {
+      el.classList.add('input-invalid');
+      setTimeout(function () {
+        el.classList.remove('input-invalid');
+      }, 1000);
+    }
+
+    function validateNumericInput(el, opts) {
+      opts = opts || {};
+      var val = el.value;
+
+      // Strip non-numeric chars except decimal point, minus sign, dollar sign, comma
+      var cleaned = val.replace(/[^0-9.\-]/g, '');
+      var num = parseFloat(cleaned);
+
+      var corrected = false;
+
+      if (isNaN(num)) {
+        num = 0;
+        corrected = val.trim() !== '' && val.trim() !== '$';
+      }
+
+      // Prevent negative numbers for income, contributions, expenses
+      if (opts.noNegative && num < 0) {
+        num = 0;
+        corrected = true;
+      }
+
+      // Clamp percentages to 0-100
+      if (opts.isPercent) {
+        if (num < 0) { num = 0; corrected = true; }
+        if (num > 100) { num = 100; corrected = true; }
+      }
+
+      // Clamp to custom max
+      if (opts.max !== undefined && num > opts.max) {
+        num = opts.max;
+        corrected = true;
+      }
+
+      // Clamp to custom min
+      if (opts.min !== undefined && num < opts.min) {
+        num = opts.min;
+        corrected = true;
+      }
+
+      if (corrected) {
+        flashInvalid(el);
+      }
+
+      return num;
+    }
+
+    function setupInputValidation() {
+      // Gross income - no negatives
+      var incomeInput = document.getElementById('grossIncomeInput');
+      incomeInput.addEventListener('blur', function () {
+        var val = parseMoneyInput(incomeInput.value);
+        if (!isNaN(val) && val < 0) {
+          val = 0;
+          flashInvalid(incomeInput);
+          incomeInput.value = fmt(val);
+          var profile = getActiveProfile();
+          profile.grossIncome = val;
+          saveState();
+          recalcAll();
+        }
+      });
+
+      // IRA contribution - no negatives
+      var iraInput = document.getElementById('iraContribInput');
+      iraInput.addEventListener('blur', function () {
+        var val = parseMoneyInput(iraInput.value);
+        if (!isNaN(val) && val < 0) {
+          val = 0;
+          flashInvalid(iraInput);
+          iraInput.value = fmt(val);
+          updateState('ira.annualContribution', val);
+        }
+      });
+
+      // Pension salary - no negatives
+      var pensionSalaryInput = document.getElementById('pensionSalary');
+      pensionSalaryInput.addEventListener('blur', function () {
+        var val = parseMoneyInput(pensionSalaryInput.value);
+        if (!isNaN(val) && val < 0) {
+          val = 0;
+          flashInvalid(pensionSalaryInput);
+          pensionSalaryInput.value = fmt(val);
+          updateState('pension.avgHighestSalary', val);
+        }
+      });
+
+      // State tax percent - clamp 0-100
+      var stateTaxInput = document.getElementById('stateTaxPctInput');
+      stateTaxInput.addEventListener('blur', function () {
+        var val = parseFloat(stateTaxInput.value);
+        if (isNaN(val)) return;
+        if (val < 0 || val > 100) {
+          val = Math.max(0, Math.min(100, val));
+          flashInvalid(stateTaxInput);
+          stateTaxInput.value = val;
+        }
+      });
+
+      // What-if return percent - clamp 0-100
+      var whatIfReturnInput = document.getElementById('whatIfReturnPct');
+      whatIfReturnInput.addEventListener('blur', function () {
+        var val = parseFloat(whatIfReturnInput.value);
+        if (isNaN(val)) return;
+        if (val < 0 || val > 100) {
+          val = Math.max(0, Math.min(100, val));
+          flashInvalid(whatIfReturnInput);
+          whatIfReturnInput.value = val;
+        }
+      });
+
+      // Projection return rate - clamp 0-20
+      var projReturnInput = document.getElementById('projReturnRate');
+      projReturnInput.addEventListener('blur', function () {
+        var val = parseFloat(projReturnInput.value);
+        if (isNaN(val)) return;
+        if (val < 0 || val > 20) {
+          val = Math.max(0, Math.min(20, val));
+          flashInvalid(projReturnInput);
+          projReturnInput.value = val;
+        }
+      });
+
+      // Balance inputs - no negatives
+      var balanceIds = ['ret401kBalance', 'ret403bBalance', 'ret457bBalance', 'iraBalance'];
+      balanceIds.forEach(function (id) {
+        var el = document.getElementById(id);
+        el.addEventListener('blur', function () {
+          var val = parseFloat(el.value);
+          if (!isNaN(val) && val < 0) {
+            val = 0;
+            flashInvalid(el);
+            el.value = val;
+          }
+        });
+      });
+    }
+
     /* ========== App Initialization ========== */
     function initApp() {
       appState = loadState();
@@ -3439,6 +3886,8 @@
       setupBudgetListeners();
       setupProfileHandlers();
       setupScenarioHandlers();
+      setupPrintHandler();
+      setupInputValidation();
       recalcAll();
     }
 
