@@ -3204,7 +3204,7 @@
 
       // Populate summary card
       var taxesAvoided = resultPre.totalTax - resultPost.totalTax;
-      var effRate = grossIncome > 0 ? (resultPre.totalTax / grossIncome) * 100 : 0;
+      var effRate = grossIncome > 0 ? (resultPost.totalTax / grossIncome) * 100 : 0;
 
       document.getElementById('sumGrossIncome').textContent = fmt(grossIncome);
       document.getElementById('sumStdDeduction').textContent = fmt(stdDed);
