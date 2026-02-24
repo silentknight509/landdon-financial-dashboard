@@ -203,6 +203,143 @@
       font-family: inherit;
     }
 
+    /* ========== Input Group ========== */
+    .input-group {
+      margin-bottom: 16px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--color-text-light);
+      margin-bottom: 4px;
+    }
+
+    /* ========== Pill Toggle Group ========== */
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 999px;
+      background: #e0e4e8;
+      color: var(--color-text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .pill-btn:hover {
+      background: #cdd2d8;
+    }
+
+    .pill-active {
+      background: var(--color-teal);
+      color: var(--color-white);
+    }
+
+    .pill-active:hover {
+      background: #27ae60;
+    }
+
+    /* ========== Tax Bracket Table ========== */
+    .tax-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin-top: 12px;
+    }
+
+    .tax-table th {
+      background: var(--color-navy);
+      color: var(--color-white);
+      padding: 10px 12px;
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .tax-table th:first-child {
+      text-align: center;
+    }
+
+    .tax-table th:nth-child(2) {
+      text-align: left;
+    }
+
+    .tax-table td {
+      padding: 8px 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .tax-table td:first-child {
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .tax-table td:nth-child(2) {
+      text-align: left;
+    }
+
+    .tax-table tbody tr:nth-child(even) {
+      background: #f7f9fb;
+    }
+
+    .tax-table tbody tr:hover {
+      background: #eef2f6;
+    }
+
+    .tax-table tfoot td {
+      font-weight: 700;
+      border-top: 2px solid var(--color-navy);
+      background: #f0f2f5;
+    }
+
+    .bracket-section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--color-navy);
+      margin-top: 24px;
+      margin-bottom: 4px;
+    }
+
+    /* ========== Summary Grid ========== */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .summary-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .summary-item .summary-label {
+      font-size: 0.8rem;
+      color: var(--color-text-light);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin-bottom: 2px;
+    }
+
+    .summary-item .summary-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--color-navy);
+    }
+
+    .summary-highlight .summary-value {
+      color: var(--color-gold);
+    }
+
     /* ========== Responsive ========== */
     @media (max-width: 640px) {
       .banner {
@@ -232,6 +369,24 @@
       .card {
         padding: 16px;
       }
+
+      .pill-btn {
+        padding: 6px 12px;
+        font-size: 0.78rem;
+      }
+
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .tax-table {
+        font-size: 0.8rem;
+      }
+
+      .tax-table th,
+      .tax-table td {
+        padding: 6px 8px;
+      }
     }
   </style>
 </head>
@@ -260,10 +415,125 @@
 
     <!-- Tax Calculator Panel -->
     <section class="panel active" id="panel-tax">
+
+      <!-- Input Card -->
       <div class="card">
         <h2>Tax Calculator</h2>
-        <p>Calculate federal and state tax liability, visualize tax brackets, and estimate effective rates. Income inputs, filing status, deductions, and breakdown charts will be built here.</p>
+        <div class="input-group" style="margin-top: 16px;">
+          <label>Filing Status</label>
+          <div class="pill-group" id="filingStatusPills">
+            <button class="pill-btn pill-active" data-status="single">Single</button>
+            <button class="pill-btn" data-status="married_jointly">Married Filing Jointly</button>
+            <button class="pill-btn" data-status="married_separately">Married Filing Separately</button>
+            <button class="pill-btn" data-status="head_of_household">Head of Household</button>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
+          <div class="input-group">
+            <label for="grossIncomeInput">Gross Annual Income</label>
+            <input type="text" id="grossIncomeInput" placeholder="$100,000.00">
+          </div>
+          <div class="input-group">
+            <label for="stdDeductionInput">Standard Deduction</label>
+            <input type="text" id="stdDeductionInput" placeholder="$14,600.00">
+          </div>
+          <div class="input-group">
+            <label for="taxYearSelect">Tax Year</label>
+            <select id="taxYearSelect">
+              <option value="2024">2024</option>
+              <option value="2025">2025</option>
+            </select>
+          </div>
+        </div>
       </div>
+
+      <!-- Bracket Table Card -->
+      <div class="card">
+        <h2>Federal Tax Bracket Breakdown</h2>
+        <div class="bracket-section-title">Before Retirement Contributions</div>
+        <table class="tax-table" id="bracketTablePre">
+          <thead>
+            <tr>
+              <th>Bracket</th>
+              <th>Range</th>
+              <th>Rate</th>
+              <th>Taxable in Bracket</th>
+              <th>Tax in Bracket</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2"></td>
+              <td>Total</td>
+              <td id="totalTaxableIncPre"></td>
+              <td id="totalTaxPre"></td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <div class="bracket-section-title">After Retirement Contributions</div>
+        <table class="tax-table" id="bracketTablePost">
+          <thead>
+            <tr>
+              <th>Bracket</th>
+              <th>Range</th>
+              <th>Rate</th>
+              <th>Taxable in Bracket</th>
+              <th>Tax in Bracket</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2"></td>
+              <td>Total</td>
+              <td id="totalTaxableIncPost"></td>
+              <td id="totalTaxPost"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- Summary Card -->
+      <div class="card">
+        <h2>Tax Summary</h2>
+        <div class="summary-grid" style="margin-top: 12px;">
+          <div class="summary-item">
+            <span class="summary-label">Gross Income</span>
+            <span class="summary-value" id="sumGrossIncome">$0.00</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Standard Deduction</span>
+            <span class="summary-value" id="sumStdDeduction">$0.00</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Pre-tax Retirement Contributions</span>
+            <span class="summary-value" id="sumRetirement">$0.00</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Taxable Income</span>
+            <span class="summary-value" id="sumTaxableIncome">$0.00</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Total Federal Tax (Before Retirement)</span>
+            <span class="summary-value" id="sumTaxBefore">$0.00</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Total Federal Tax (After Retirement)</span>
+            <span class="summary-value" id="sumTaxAfter">$0.00</span>
+          </div>
+          <div class="summary-item summary-highlight">
+            <span class="summary-label">Taxes Avoided</span>
+            <span class="summary-value" id="sumTaxesAvoided">$0.00</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Effective Tax Rate</span>
+            <span class="summary-value" id="sumEffRate">0.0%</span>
+          </div>
+        </div>
+      </div>
+
     </section>
 
     <!-- Retirement Planner Panel -->
@@ -468,7 +738,16 @@
     }
 
     function recalcAll() {
-      console.log('recalc');
+      renderTaxPanel();
+    }
+
+    /* ========== Formatting Helpers ========== */
+    function fmt(n) {
+      return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtPct(n) {
+      return Number(n).toFixed(1) + '%';
     }
 
     /* ========== Core Tax Calculation ========== */
@@ -484,9 +763,233 @@
       return { totalTax, breakdown };
     }
 
+    /* ========== Bracket Table Renderer ========== */
+    function populateBracketTable(tableId, breakdown, totalTaxableId, totalTaxId) {
+      var table = document.getElementById(tableId);
+      var tbody = table.querySelector('tbody');
+      tbody.innerHTML = '';
+      var totalTaxable = 0;
+      var totalTax = 0;
+
+      breakdown.forEach(function (row, idx) {
+        var tr = document.createElement('tr');
+        var rangeMax = row.max === Infinity ? '+' : fmt(row.max);
+        var rangeStr = fmt(row.min) + ' - ' + rangeMax;
+        var rateStr = (row.rate * 100).toFixed(0) + '%';
+
+        tr.innerHTML =
+          '<td>' + (idx + 1) + '</td>' +
+          '<td>' + rangeStr + '</td>' +
+          '<td>' + rateStr + '</td>' +
+          '<td>' + fmt(row.income) + '</td>' +
+          '<td>' + fmt(row.tax) + '</td>';
+
+        tbody.appendChild(tr);
+        totalTaxable += row.income;
+        totalTax += row.tax;
+      });
+
+      document.getElementById(totalTaxableId).textContent = fmt(totalTaxable);
+      document.getElementById(totalTaxId).textContent = fmt(totalTax);
+    }
+
+    /* ========== Tax Panel Rendering ========== */
+    function renderTaxPanel() {
+      if (!appState) return;
+      var profile = getActiveProfile();
+
+      var year = profile.taxYear;
+      var status = profile.filingStatus;
+      var grossIncome = profile.grossIncome || 0;
+
+      // Determine standard deduction
+      var stdDed;
+      if (profile.standardDeductionOverride !== null && profile.standardDeductionOverride !== undefined) {
+        stdDed = profile.standardDeductionOverride;
+      } else {
+        stdDed = STANDARD_DEDUCTIONS[year][status];
+      }
+
+      // Retirement contributions (placeholder, will be wired in Task 5)
+      var retirementContributions = 0;
+
+      // Calculate taxable income before retirement
+      var taxableIncomePre = Math.max(0, grossIncome - stdDed);
+      var brackets = TAX_BRACKETS[year][status];
+      var resultPre = calculateTax(taxableIncomePre, brackets);
+
+      // Calculate taxable income after retirement (same for now)
+      var taxableIncomePost = Math.max(0, grossIncome - stdDed - retirementContributions);
+      var resultPost = calculateTax(taxableIncomePost, brackets);
+
+      // Populate both bracket tables
+      populateBracketTable('bracketTablePre', resultPre.breakdown, 'totalTaxableIncPre', 'totalTaxPre');
+      populateBracketTable('bracketTablePost', resultPost.breakdown, 'totalTaxableIncPost', 'totalTaxPost');
+
+      // Populate summary card
+      var taxesAvoided = resultPre.totalTax - resultPost.totalTax;
+      var effRate = grossIncome > 0 ? (resultPre.totalTax / grossIncome) * 100 : 0;
+
+      document.getElementById('sumGrossIncome').textContent = fmt(grossIncome);
+      document.getElementById('sumStdDeduction').textContent = fmt(stdDed);
+      document.getElementById('sumRetirement').textContent = fmt(retirementContributions);
+      document.getElementById('sumTaxableIncome').textContent = fmt(taxableIncomePre);
+      document.getElementById('sumTaxBefore').textContent = fmt(resultPre.totalTax);
+      document.getElementById('sumTaxAfter').textContent = fmt(resultPost.totalTax);
+      document.getElementById('sumTaxesAvoided').textContent = fmt(taxesAvoided);
+      document.getElementById('sumEffRate').textContent = fmtPct(effRate);
+    }
+
+    /* ========== Input Parsing Helpers ========== */
+    function parseMoneyInput(str) {
+      if (!str) return NaN;
+      return parseFloat(str.replace(/[$,\s]/g, ''));
+    }
+
+    /* ========== Tax Panel Event Listeners ========== */
+    function setupTaxListeners() {
+      // Filing status pills
+      var pillGroup = document.getElementById('filingStatusPills');
+      pillGroup.addEventListener('click', function (e) {
+        var btn = e.target.closest('.pill-btn');
+        if (!btn) return;
+        var status = btn.getAttribute('data-status');
+
+        // Toggle active class
+        pillGroup.querySelectorAll('.pill-btn').forEach(function (b) {
+          b.classList.remove('pill-active');
+        });
+        btn.classList.add('pill-active');
+
+        // Update state
+        var profile = getActiveProfile();
+        profile.filingStatus = status;
+
+        // Update standard deduction to new default if not overridden
+        if (profile.standardDeductionOverride === null || profile.standardDeductionOverride === undefined) {
+          var defDed = STANDARD_DEDUCTIONS[profile.taxYear][status];
+          document.getElementById('stdDeductionInput').value = fmt(defDed);
+        }
+
+        saveState();
+        recalcAll();
+      });
+
+      // Gross income input
+      var incomeInput = document.getElementById('grossIncomeInput');
+      incomeInput.addEventListener('focus', function () {
+        var profile = getActiveProfile();
+        var raw = profile.grossIncome;
+        if (raw !== null && raw !== undefined && raw !== 0) {
+          incomeInput.value = raw;
+        } else {
+          incomeInput.value = '';
+        }
+      });
+      incomeInput.addEventListener('blur', function () {
+        var val = parseMoneyInput(incomeInput.value);
+        if (isNaN(val)) val = 0;
+        incomeInput.value = fmt(val);
+        var profile = getActiveProfile();
+        profile.grossIncome = val;
+        saveState();
+        recalcAll();
+      });
+
+      // Standard deduction input
+      var dedInput = document.getElementById('stdDeductionInput');
+      dedInput.addEventListener('focus', function () {
+        var profile = getActiveProfile();
+        var raw;
+        if (profile.standardDeductionOverride !== null && profile.standardDeductionOverride !== undefined) {
+          raw = profile.standardDeductionOverride;
+        } else {
+          raw = STANDARD_DEDUCTIONS[profile.taxYear][profile.filingStatus];
+        }
+        dedInput.value = raw;
+      });
+      dedInput.addEventListener('blur', function () {
+        var str = dedInput.value.replace(/[$,\s]/g, '').trim();
+        var profile = getActiveProfile();
+
+        if (str === '') {
+          // User cleared the field, reset override to null (use default)
+          profile.standardDeductionOverride = null;
+          var defDed = STANDARD_DEDUCTIONS[profile.taxYear][profile.filingStatus];
+          dedInput.value = fmt(defDed);
+        } else {
+          var val = parseFloat(str);
+          if (isNaN(val)) val = 0;
+          // Check if it matches the default - if so, keep as null (no override)
+          var defDed = STANDARD_DEDUCTIONS[profile.taxYear][profile.filingStatus];
+          if (val === defDed) {
+            profile.standardDeductionOverride = null;
+          } else {
+            profile.standardDeductionOverride = val;
+          }
+          dedInput.value = fmt(val);
+        }
+
+        saveState();
+        recalcAll();
+      });
+
+      // Tax year select
+      var yearSelect = document.getElementById('taxYearSelect');
+      yearSelect.addEventListener('change', function () {
+        var year = parseInt(yearSelect.value, 10);
+        var profile = getActiveProfile();
+        profile.taxYear = year;
+
+        // Update standard deduction to new default if not overridden
+        if (profile.standardDeductionOverride === null || profile.standardDeductionOverride === undefined) {
+          var defDed = STANDARD_DEDUCTIONS[year][profile.filingStatus];
+          document.getElementById('stdDeductionInput').value = fmt(defDed);
+        }
+
+        saveState();
+        recalcAll();
+      });
+    }
+
+    /* ========== Populate Inputs From State ========== */
+    function populateInputsFromState() {
+      var profile = getActiveProfile();
+
+      // Filing status pills
+      var pillGroup = document.getElementById('filingStatusPills');
+      pillGroup.querySelectorAll('.pill-btn').forEach(function (btn) {
+        btn.classList.remove('pill-active');
+        if (btn.getAttribute('data-status') === profile.filingStatus) {
+          btn.classList.add('pill-active');
+        }
+      });
+
+      // Gross income
+      var incomeInput = document.getElementById('grossIncomeInput');
+      incomeInput.value = fmt(profile.grossIncome || 0);
+
+      // Standard deduction
+      var dedInput = document.getElementById('stdDeductionInput');
+      var stdDed;
+      if (profile.standardDeductionOverride !== null && profile.standardDeductionOverride !== undefined) {
+        stdDed = profile.standardDeductionOverride;
+      } else {
+        stdDed = STANDARD_DEDUCTIONS[profile.taxYear][profile.filingStatus];
+      }
+      dedInput.value = fmt(stdDed);
+
+      // Tax year
+      var yearSelect = document.getElementById('taxYearSelect');
+      yearSelect.value = String(profile.taxYear);
+    }
+
     /* ========== App Initialization ========== */
     function initApp() {
       appState = loadState();
+      populateInputsFromState();
+      setupTaxListeners();
+      recalcAll();
     }
 
     document.addEventListener('DOMContentLoaded', initApp);
